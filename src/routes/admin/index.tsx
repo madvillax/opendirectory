@@ -12,7 +12,6 @@ import {
   approveDiscovery,
   approveSubmission,
   fetchDashboard,
-  logout,
   rejectDiscovery,
   rejectSubmission,
   runDiscoveryNow,
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/admin/")({
     tab: raw.tab === "discoveries" || raw.tab === "runs" ? raw.tab : undefined,
     published: typeof raw.published === "string" ? raw.published : undefined,
   }),
-  // Redirects to /admin/login when the editor isn't signed in.
+  // Sends signed-out people to /sign-in; non-editors get a message.
   loader: () => fetchDashboard(),
   staleTime: 0,
   head: () => ({ meta: seo({ title: "Review queue", noindex: true }) }),
@@ -35,7 +34,7 @@ export const Route = createFileRoute("/admin/")({
 
 /**
  * Runs an editor server function from a <form action>, then goes where it
- * says and reloads the queue. useServerFn follows the sign-in redirect.
+ * says and reloads the queue. useServerFn follows a sign-in redirect.
  */
 function useAdminAction(fn: (opts: { data: FormData }) => Promise<{ to: string }>) {
   const call = useServerFn(fn);
@@ -243,9 +242,23 @@ function DiscoveryCard({ d }: { d: DiscoveryRow }) {
 }
 
 function AdminPage() {
-  const { subs, discs, runs, aiEnabled } = Route.useLoaderData();
+  const data = Route.useLoaderData();
+  if (data.forbidden) {
+    return (
+      <Container className="max-w-xl py-16">
+        <h1 className="font-display text-4xl">Editors only</h1>
+        <p className="mt-4 text-muted">
+          You&apos;re signed in as {data.email}, which isn&apos;t an editor account. Editors are the Google accounts listed in{" "}
+          <code className="font-mono">ADMIN_EMAILS</code>.
+        </p>
+      </Container>
+    );
+  }
+  return <Queue {...data} />;
+}
+
+function Queue({ subs, discs, runs, aiEnabled }: Extract<Awaited<ReturnType<typeof fetchDashboard>>, { forbidden: false }>) {
   const { tab = "submissions", published } = Route.useSearch();
-  const signOut = useAdminAction(logout as unknown as (opts: { data: FormData }) => Promise<{ to: string }>);
   const discover = useAdminAction(runDiscoveryNow as unknown as (opts: { data: FormData }) => Promise<{ to: string }>);
 
   const tabs = [
@@ -256,14 +269,7 @@ function AdminPage() {
 
   return (
     <Container className="py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-4xl">Review queue</h1>
-        <form action={signOut}>
-          <Submit busy="Signing out…" className="text-sm text-muted underline">
-            Sign out
-          </Submit>
-        </form>
-      </div>
+      <h1 className="font-display text-4xl">Review queue</h1>
       {published && (
         <p role="status" className="mt-6 rounded-2xl bg-surface p-4 font-medium text-ink">
           Published.{" "}

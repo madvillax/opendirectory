@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AppIcon } from "./app-icon";
 import { LogoMark } from "./logo";
 import { toggleSidebar } from "./preferences";
+import { useViewer } from "./viewer";
 
 export interface SidebarApp {
   slug: string;
@@ -60,6 +61,8 @@ function SidebarContent({ pathname, data }: { pathname: string; data: SidebarDat
   const hot = data.categories.slice(0, HOT_SHOWN);
   const rest = data.categories.slice(HOT_SHOWN);
   const [showAll, setShowAll] = useState(false);
+  const { viewer } = useViewer();
+  const browse = viewer ? [...BROWSE, { href: "/me", label: "My apps" }] : BROWSE;
   const restOpen = showAll || rest.some((c) => isActive(`/categories/${c.slug}`));
   return (
     <div className="flex h-full flex-col px-6">
@@ -82,7 +85,7 @@ function SidebarContent({ pathname, data }: { pathname: string; data: SidebarDat
       <nav aria-label="Main" className="sidebar-scroll -mx-1 mt-4 min-h-0 flex-1 overflow-y-auto px-1 pb-6">
         <p className="mb-1.5 text-[1rem] text-faint">Browse</p>
         <ul>
-          {BROWSE.map((l) => (
+          {browse.map((l) => (
             <Item key={l.href} {...l} active={isActive(l.href)} />
           ))}
         </ul>

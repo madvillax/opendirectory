@@ -37,10 +37,15 @@ function client(): Client {
   return globalForDb.__odClient;
 }
 
-/** Returns the Drizzle database. Run `bun run db:migrate` first to create the tables. */
-export async function getDb(): Promise<Db> {
+/** The Drizzle database. Run `bun run db:migrate` first to create the tables. */
+export function db(): Db {
   globalForDb.__odDb ??= drizzle(client(), { schema });
   return globalForDb.__odDb;
+}
+
+/** Async form used across the codebase (kept so call sites read the same). */
+export async function getDb(): Promise<Db> {
+  return db();
 }
 
 export { schema };

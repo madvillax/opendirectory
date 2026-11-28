@@ -5,14 +5,19 @@ import { SidebarShortcut } from "@/components/preferences";
 import { Sidebar } from "@/components/sidebar";
 import { SiteFooter } from "@/components/site-footer";
 import { Topbar } from "@/components/topbar";
+import { ViewerProvider } from "@/components/viewer";
 import { PREFS_SCRIPT } from "@/lib/prefs";
 import { SITE_NAME, seo } from "@/lib/seo";
 import { fetchSidebar } from "@/server/catalog";
+import { fetchViewerState } from "@/server/me";
 import appCss from "@/styles/app.css?url";
 
 export const Route = createRootRoute({
-  loader: () => fetchSidebar(),
-  // The sidebar barely changes; don't refetch it on every navigation.
+  loader: async () => {
+    const [sidebar, viewerState] = await Promise.all([fetchSidebar(), fetchViewerState()]);
+    return { sidebar, viewerState };
+  },
+  // Neither changes often; hearts update locally and sign-in/out reloads this.
   staleTime: 5 * 60_000,
   head: () => ({
     meta: [
@@ -56,9 +61,9 @@ function RootDocument({ children }: { children: ReactNode }) {
 }
 
 function RootLayout() {
-  const sidebar = Route.useLoaderData();
+  const { sidebar, viewerState } = Route.useLoaderData();
   return (
-    <>
+    <ViewerProvider key={viewerState.viewer?.id ?? "signed-out"} state={viewerState}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
@@ -74,6 +79,6 @@ function RootLayout() {
         </main>
         <SiteFooter />
       </div>
-    </>
+    </ViewerProvider>
   );
 }

@@ -9,6 +9,7 @@ import { getRepo, GitHubError } from "@/lib/github";
 import { isOsiLicense } from "@/lib/health";
 import { parseGithubRepo, slugify } from "@/lib/mappers";
 import { rateLimit } from "@/lib/rate-limit";
+import { getViewer } from "@/lib/session";
 import { PLATFORMS } from "@/lib/types";
 
 /** What the person typed, sent back so the form keeps it after an error. Text only: files are ignored. */
@@ -140,8 +141,11 @@ export const submitApp = createServerFn({ method: "POST" })
     }
 
     const autoCheck = await runAutoCheck(data.repoUrl, data.license);
+    const viewer = await getViewer();
     await db.insert(schema.submissions).values({
       ...data,
+      // Signed-in submitters can follow the review on their "My apps" page.
+      userId: viewer?.id ?? null,
       homepageUrl: data.homepageUrl ?? null,
       notes: data.notes || null,
       autoCheck,

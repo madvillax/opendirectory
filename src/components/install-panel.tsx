@@ -1,10 +1,11 @@
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { PLATFORM_LABELS, type InstallOption, type Platform } from "@/lib/types";
+import { useViewer } from "./viewer";
 
 const ORDER: Platform[] = ["macos", "windows", "linux", "android", "ios", "web"];
 
-function CopyButton({ text }: { text: string }) {
+function CopyButton({ text, onCopy }: { text: string; onCopy?: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -13,6 +14,7 @@ function CopyButton({ text }: { text: string }) {
         try {
           await navigator.clipboard.writeText(text);
           setCopied(true);
+          onCopy?.();
           setTimeout(() => setCopied(false), 1600);
         } catch {
           // Clipboard can be blocked (permissions, insecure origin); the command stays selectable.
@@ -28,11 +30,13 @@ function CopyButton({ text }: { text: string }) {
 }
 
 export function InstallPanel({
+  slug,
   name,
   install,
   platforms,
   repoUrl,
 }: {
+  slug: string;
   name: string;
   install: InstallOption[];
   platforms: Platform[];
@@ -41,6 +45,9 @@ export function InstallPanel({
   const available = ORDER.filter((p) => platforms.includes(p) || install.some((i) => i.platform === p));
   const [active, setActive] = useState<Platform>(available[0] ?? "web");
   const options = install.filter((i) => i.platform === active);
+  // Signed-in users: following a download link (or copying a command) adds the app to "Installed".
+  const { markInstalled } = useViewer();
+  const recordInstall = () => markInstalled(slug, true, active);
 
   return (
     <section id="install" aria-labelledby="install-heading" className="scroll-mt-20">
@@ -86,6 +93,7 @@ export function InstallPanel({
                     href={o.url}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={recordInstall}
                     className="inline-flex items-center gap-1 text-[0.88rem] text-blue-ink hover:underline"
                   >
                     {o.kind === "web" ? "Open" : o.command ? "Package page" : "Download"}
@@ -98,7 +106,7 @@ export function InstallPanel({
                   <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[0.84rem] text-ink">
                     {o.command}
                   </code>
-                  <CopyButton text={o.command} />
+                  <CopyButton text={o.command} onCopy={recordInstall} />
                 </div>
               )}
             </div>

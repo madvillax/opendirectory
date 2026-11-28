@@ -1,12 +1,10 @@
-import { notFound } from "@tanstack/react-router";
+import { notFound, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { deleteCookie, setCookie } from "@tanstack/react-start/server";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
 import type { NewAppRow } from "@/db/schema";
 import { CATEGORIES } from "@/data/taxonomy";
-import { ADMIN_COOKIE, adminConfigured, isAdmin, requireAdmin, sessionValue, tokenMatches } from "@/lib/admin-auth";
 import { isAiEnabled } from "@/lib/ai";
 import { invalidateCatalog } from "@/lib/catalog";
 import { runDiscovery } from "@/lib/discovery";
@@ -14,13 +12,13 @@ import { getFullMetrics, getReadme } from "@/lib/github";
 import { pickScreenshot } from "@/lib/readme-images";
 import { probeImageSize } from "@/lib/image-size";
 import { parseGithubRepo, slugify } from "@/lib/mappers";
-import { rateLimit } from "@/lib/rate-limit";
+import { getViewer, requireEditor } from "@/lib/session";
 import { PLATFORMS, type InstallOption } from "@/lib/types";
 
 /**
- * Editor server functions. Every mutation checks the session first
- * (requireAdmin throws a redirect to /admin/login) and returns where the
- * browser should go next; the client navigates and refreshes loader data.
+ * Editor server functions. Every mutation checks that the Google account is
+ * an editor (requireEditor sends signed-out people to /sign-in) and returns
+ * where the browser should go next; the client navigates and refreshes.
  */
 
 const formInput = (d: unknown) => {
@@ -36,45 +34,19 @@ const idFrom = (formData: FormData) => {
 
 type Next = { to: string };
 
-// ── Session ──────────────────────────────────────────────────────────────────
-
-export const fetchLoginStatus = createServerFn().handler(() => ({
-  configured: adminConfigured(),
-  signedIn: isAdmin(),
-}));
-
-export const login = createServerFn({ method: "POST" })
-  .validator(formInput)
-  .handler(async ({ data: formData }): Promise<{ error?: string }> => {
-    if (!rateLimit("admin-login", 10, 15 * 60_000).ok) return { error: "Too many attempts. Wait 15 minutes." };
-    const token = String(formData.get("token") ?? "");
-    if (!tokenMatches(token)) return { error: "That token isn't right." };
-    setCookie(ADMIN_COOKIE, sessionValue(), {
-      httpOnly: true,
-      sameSite: "strict",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    });
-    return {};
-  });
-
-export const logout = createServerFn({ method: "POST" }).handler(async (): Promise<Next> => {
-  deleteCookie(ADMIN_COOKIE, { path: "/" });
-  return { to: "/admin/login" };
-});
-
 // ── Dashboard ────────────────────────────────────────────────────────────────
 
 export const fetchDashboard = createServerFn().handler(async () => {
-  requireAdmin();
+  const viewer = await getViewer();
+  if (!viewer) throw redirect({ to: "/sign-in", search: { redirect: "/admin" } });
+  if (!viewer.isEditor) return { forbidden: true as const, email: viewer.email };
   const db = await getDb();
   const [subs, discs, runs] = await Promise.all([
     db.select().from(schema.submissions).where(eq(schema.submissions.status, "pending")).orderBy(desc(schema.submissions.id)),
     db.select().from(schema.discoveries).where(eq(schema.discoveries.status, "pending")).orderBy(desc(schema.discoveries.healthScore)),
     db.select().from(schema.discoveryRuns).orderBy(desc(schema.discoveryRuns.id)).limit(10),
   ]);
-  return { subs, discs, runs, aiEnabled: isAiEnabled() };
+  return { forbidden: false as const, subs, discs, runs, aiEnabled: isAiEnabled() };
 });
 
 // ── Publishing ───────────────────────────────────────────────────────────────
@@ -193,7 +165,7 @@ async function publish(input: {
 export const approveSubmission = createServerFn({ method: "POST" })
   .validator(formInput)
   .handler(async ({ data: formData }): Promise<Next> => {
-    requireAdmin();
+    await requireEditor();
     const id = idFrom(formData);
     const db = await getDb();
     const [sub] = await db.select().from(schema.submissions).where(eq(schema.submissions.id, id));
@@ -214,7 +186,7 @@ export const approveSubmission = createServerFn({ method: "POST" })
 export const rejectSubmission = createServerFn({ method: "POST" })
   .validator(formInput)
   .handler(async ({ data: formData }): Promise<Next> => {
-    requireAdmin();
+    await requireEditor();
     const id = idFrom(formData);
     const db = await getDb();
     await db
@@ -227,7 +199,7 @@ export const rejectSubmission = createServerFn({ method: "POST" })
 export const approveDiscovery = createServerFn({ method: "POST" })
   .validator(formInput)
   .handler(async ({ data: formData }): Promise<Next> => {
-    requireAdmin();
+    await requireEditor();
     const id = idFrom(formData);
     const db = await getDb();
     const [d] = await db.select().from(schema.discoveries).where(eq(schema.discoveries.id, id));
@@ -248,7 +220,7 @@ export const approveDiscovery = createServerFn({ method: "POST" })
 export const rejectDiscovery = createServerFn({ method: "POST" })
   .validator(formInput)
   .handler(async ({ data: formData }): Promise<Next> => {
-    requireAdmin();
+    await requireEditor();
     const id = idFrom(formData);
     const db = await getDb();
     await db
@@ -259,7 +231,7 @@ export const rejectDiscovery = createServerFn({ method: "POST" })
   });
 
 export const runDiscoveryNow = createServerFn({ method: "POST" }).handler(async (): Promise<Next> => {
-  requireAdmin();
+  await requireEditor();
   // Kept small so it finishes within a request; the weekly job reviews more.
   await runDiscovery({ maxCandidates: 5, topicsPerRun: 2 });
   invalidateCatalog();

@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text, real } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import type { InstallOption, Platform } from "@/lib/types";
 
 export const apps = sqliteTable("apps", {
@@ -56,6 +56,8 @@ export const submissions = sqliteTable("submissions", {
   license: text("license").notNull(),
   submitterName: text("submitter_name").notNull(),
   submitterEmail: text("submitter_email").notNull(),
+  /** The signed-in account that sent it (null for older, anonymous submissions). */
+  userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
   isMaintainer: integer("is_maintainer", { mode: "boolean" }).notNull().default(false),
   notes: text("notes"),
   autoCheck: text("auto_check", { mode: "json" }).$type<AutoCheck>(),
@@ -63,7 +65,7 @@ export const submissions = sqliteTable("submissions", {
   reviewNote: text("review_note"),
   createdAt: text("created_at").notNull(),
   reviewedAt: text("reviewed_at"),
-}, (t) => [index("submissions_status_idx").on(t.status)]);
+}, (t) => [index("submissions_status_idx").on(t.status), index("submissions_user_idx").on(t.userId)]);
 
 export interface AiVerdict {
   isEndUserApp: boolean;
@@ -110,6 +112,112 @@ export const discoveries = sqliteTable("discoveries", {
   discoveredAt: text("discovered_at").notNull(),
   reviewedAt: text("reviewed_at"),
 }, (t) => [index("discoveries_status_idx").on(t.status)]);
+
+// ── Accounts (Better Auth) ───────────────────────────────────────────────────
+// Field names match Better Auth's core schema; it reads and writes these tables
+// through the Drizzle adapter (src/lib/auth.ts).
+
+const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
+
+export const user = sqliteTable("user", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
+  image: text("image"),
+  createdAt: timestamp("created_at").notNull(),
+  updatedAt: timestamp("updated_at").notNull(),
+});
+
+export const session = sqliteTable(
+  "session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at").notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: timestamp("created_at").notNull(),
+    updatedAt: timestamp("updated_at").notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (t) => [index("session_user_idx").on(t.userId)],
+);
+
+export const account = sqliteTable(
+  "account",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at"),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: timestamp("created_at").notNull(),
+    updatedAt: timestamp("updated_at").notNull(),
+  },
+  (t) => [index("account_user_idx").on(t.userId)],
+);
+
+export const verification = sqliteTable(
+  "verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    createdAt: timestamp("created_at").notNull(),
+    updatedAt: timestamp("updated_at").notNull(),
+  },
+  (t) => [index("verification_identifier_idx").on(t.identifier)],
+);
+
+// ── Per-user lists ───────────────────────────────────────────────────────────
+
+/** Apps a user hearted. One row per (user, app). */
+export const favorites = sqliteTable(
+  "favorites",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    appSlug: text("app_slug")
+      .notNull()
+      .references(() => apps.slug, { onDelete: "cascade", onUpdate: "cascade" }),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.appSlug] }), index("favorites_app_idx").on(t.appSlug)],
+);
+
+/**
+ * Apps a user installed: recorded when they follow an install link while
+ * signed in, or marked by hand. The website can't see what's on a device;
+ * the planned desktop app can keep this in sync later.
+ */
+export const installs = sqliteTable(
+  "installs",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    appSlug: text("app_slug")
+      .notNull()
+      .references(() => apps.slug, { onDelete: "cascade", onUpdate: "cascade" }),
+    /** Platform of the install link they used, when known. */
+    platform: text("platform"),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.appSlug] })],
+);
 
 export type AppRow = typeof apps.$inferSelect;
 export type NewAppRow = typeof apps.$inferInsert;

@@ -4,6 +4,7 @@ import { Link } from "./link";
 import { LogoMark } from "./logo";
 import { ThemeToggle } from "./preferences";
 import { MobileNav, type SidebarData } from "./sidebar";
+import { UserMenu } from "./user-menu";
 
 function SearchField({ id, className = "" }: { id: string; className?: string }) {
   return (
@@ -39,13 +40,15 @@ export function Topbar({ sidebar }: { sidebar: SidebarData }) {
           <LogoMark size={32} />
           <span className="text-[1rem]">opendirectory</span>
         </Link>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
+          <UserMenu />
         </div>
       </header>
       <div className="absolute right-6 top-[22px] z-20 hidden items-center gap-1.5 lg:flex">
         <SearchField id="top-q" className="w-60" />
         <ThemeToggle />
+        <UserMenu />
       </div>
     </>
   );

@@ -3,6 +3,7 @@ import { Link } from "./link";
 import type { ReactNode } from "react";
 import type { CatalogApp } from "@/lib/catalog-types";
 import { AppIcon } from "./app-icon";
+import { HeartButton } from "./heart-button";
 import { Screenshot } from "./screenshot";
 
 /** Solid tile colours by category family, used when there is no screenshot. */
@@ -36,41 +37,51 @@ function frame(app: CatalogApp): { ratio: number; fit: "cover" | "contain" } {
 /**
  * A masonry tile: the screenshot is the card. The app's logo sits bottom-left,
  * a round arrow bottom-right; the name appears on hover (always on touch).
+ * The heart sits top-right, outside the link so tapping it doesn't navigate.
  */
 export function AppTile({ app }: { app: CatalogApp }) {
   const { ratio, fit } = frame(app);
   return (
-    <Link
-      href={`/apps/${app.slug}`}
-      aria-label={`${app.name}: ${app.tagline}`}
-      className="group relative block overflow-hidden rounded-2xl border border-line bg-surface"
-    >
-      <Screenshot
-        src={app.screenshotUrl}
-        ratio={ratio}
-        fit={fit}
-        fallback={
-          <div className={`flex aspect-[4/3] flex-col items-center justify-center gap-3 ${TILE[app.category] ?? "bg-surface"}`}>
-            <AppIcon name={app.name} slug={app.slug} iconOwner={app.iconOwner} size={60} />
-            <span className="text-[0.95rem]">{app.name}</span>
-          </div>
-        }
-      />
-      <span className="absolute bottom-3 left-3 flex max-w-[calc(100%-4.5rem)] items-center gap-2">
-        <span className="shrink-0 rounded-[23%] shadow-[0_2px_10px_rgb(0_0_0/0.25)]">
-          <AppIcon name={app.name} slug={app.slug} iconOwner={app.iconOwner} size={34} />
-        </span>
-        <span className="truncate rounded-full bg-paper/90 px-2.5 py-1 text-[0.82rem] text-ink opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
-          {app.name}
-        </span>
-      </span>
-      <span
-        aria-hidden="true"
-        className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur transition-colors group-hover:bg-black/70"
+    <div className="group/tile relative">
+      <Link
+        href={`/apps/${app.slug}`}
+        aria-label={`${app.name}: ${app.tagline}`}
+        className="group relative block overflow-hidden rounded-2xl border border-line bg-surface"
       >
-        <ArrowUpRight size={17} strokeWidth={1.8} />
-      </span>
-    </Link>
+        <Screenshot
+          src={app.screenshotUrl}
+          ratio={ratio}
+          fit={fit}
+          fallback={
+            <div className={`flex aspect-[4/3] flex-col items-center justify-center gap-3 ${TILE[app.category] ?? "bg-surface"}`}>
+              <AppIcon name={app.name} slug={app.slug} iconOwner={app.iconOwner} size={60} />
+              <span className="text-[0.95rem]">{app.name}</span>
+            </div>
+          }
+        />
+        <span className="absolute bottom-3 left-3 flex max-w-[calc(100%-4.5rem)] items-center gap-2">
+          <span className="shrink-0 rounded-[23%] shadow-[0_2px_10px_rgb(0_0_0/0.25)]">
+            <AppIcon name={app.name} slug={app.slug} iconOwner={app.iconOwner} size={34} />
+          </span>
+          <span className="truncate rounded-full bg-paper/90 px-2.5 py-1 text-[0.82rem] text-ink opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+            {app.name}
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur transition-colors group-hover:bg-black/70"
+        >
+          <ArrowUpRight size={17} strokeWidth={1.8} />
+        </span>
+      </Link>
+      <HeartButton
+        slug={app.slug}
+        name={app.name}
+        variant="overlay"
+        size={17}
+        className="absolute right-3 top-3 opacity-0 focus-visible:opacity-100 group-hover/tile:opacity-100 aria-pressed:opacity-100 [@media(hover:none)]:opacity-100"
+      />
+    </div>
   );
 }
 

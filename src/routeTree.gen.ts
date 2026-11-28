@@ -12,10 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AskRouteImport } from './routes/ask'
+import { Route as MeRouteImport } from './routes/me'
 import { Route as NewRouteImport } from './routes/new'
+import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
-import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AlternativesIndexRouteImport } from './routes/alternatives/index'
 import { Route as AlternativesSlugRouteImport } from './routes/alternatives/$slug'
 import { Route as ApiAskRouteImport } from './routes/api/ask'
@@ -25,6 +26,7 @@ import { Route as AppsSlugRouteImport } from './routes/apps/$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories/$slug'
 import { Route as CollectionsIndexRouteImport } from './routes/collections/index'
 import { Route as CollectionsSlugRouteImport } from './routes/collections/$slug'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiV1TaxonomyRouteImport } from './routes/api/v1/taxonomy'
 import { Route as ApiV1AppsIndexRouteImport } from './routes/api/v1/apps/index'
 import { Route as ApiV1AppsSlugRouteImport } from './routes/api/v1/apps/$slug'
@@ -44,9 +46,19 @@ const AskRoute = AskRouteImport.update({
   path: '/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MeRoute = MeRouteImport.update({
+  id: '/me',
+  path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NewRoute = NewRouteImport.update({
   id: '/new',
   path: '/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubmitRoute = SubmitRouteImport.update({
@@ -57,11 +69,6 @@ const SubmitRoute = SubmitRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/admin/login',
-  path: '/admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AlternativesIndexRoute = AlternativesIndexRouteImport.update({
@@ -109,6 +116,11 @@ const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
   path: '/collections/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1TaxonomyRoute = ApiV1TaxonomyRouteImport.update({
   id: '/api/v1/taxonomy',
   path: '/api/v1/taxonomy',
@@ -129,9 +141,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/ask': typeof AskRoute
+  '/me': typeof MeRoute
   '/new': typeof NewRoute
+  '/sign-in': typeof SignInRoute
   '/submit': typeof SubmitRoute
-  '/admin/login': typeof AdminLoginRoute
   '/alternatives/$slug': typeof AlternativesSlugRoute
   '/api/ask': typeof ApiAskRoute
   '/api/revalidate': typeof ApiRevalidateRoute
@@ -142,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/alternatives/': typeof AlternativesIndexRoute
   '/apps/': typeof AppsIndexRoute
   '/collections/': typeof CollectionsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/taxonomy': typeof ApiV1TaxonomyRoute
   '/api/v1/apps/$slug': typeof ApiV1AppsSlugRoute
   '/api/v1/apps/': typeof ApiV1AppsIndexRoute
@@ -150,9 +164,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/ask': typeof AskRoute
+  '/me': typeof MeRoute
   '/new': typeof NewRoute
+  '/sign-in': typeof SignInRoute
   '/submit': typeof SubmitRoute
-  '/admin/login': typeof AdminLoginRoute
   '/alternatives/$slug': typeof AlternativesSlugRoute
   '/api/ask': typeof ApiAskRoute
   '/api/revalidate': typeof ApiRevalidateRoute
@@ -163,6 +178,7 @@ export interface FileRoutesByTo {
   '/alternatives': typeof AlternativesIndexRoute
   '/apps': typeof AppsIndexRoute
   '/collections': typeof CollectionsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/taxonomy': typeof ApiV1TaxonomyRoute
   '/api/v1/apps/$slug': typeof ApiV1AppsSlugRoute
   '/api/v1/apps': typeof ApiV1AppsIndexRoute
@@ -172,9 +188,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/ask': typeof AskRoute
+  '/me': typeof MeRoute
   '/new': typeof NewRoute
+  '/sign-in': typeof SignInRoute
   '/submit': typeof SubmitRoute
-  '/admin/login': typeof AdminLoginRoute
   '/alternatives/$slug': typeof AlternativesSlugRoute
   '/api/ask': typeof ApiAskRoute
   '/api/revalidate': typeof ApiRevalidateRoute
@@ -185,6 +202,7 @@ export interface FileRoutesById {
   '/alternatives/': typeof AlternativesIndexRoute
   '/apps/': typeof AppsIndexRoute
   '/collections/': typeof CollectionsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/v1/taxonomy': typeof ApiV1TaxonomyRoute
   '/api/v1/apps/$slug': typeof ApiV1AppsSlugRoute
   '/api/v1/apps/': typeof ApiV1AppsIndexRoute
@@ -195,9 +213,10 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/ask'
+    | '/me'
     | '/new'
+    | '/sign-in'
     | '/submit'
-    | '/admin/login'
     | '/alternatives/$slug'
     | '/api/ask'
     | '/api/revalidate'
@@ -208,6 +227,7 @@ export interface FileRouteTypes {
     | '/alternatives/'
     | '/apps/'
     | '/collections/'
+    | '/api/auth/$'
     | '/api/v1/taxonomy'
     | '/api/v1/apps/$slug'
     | '/api/v1/apps/'
@@ -216,9 +236,10 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/ask'
+    | '/me'
     | '/new'
+    | '/sign-in'
     | '/submit'
-    | '/admin/login'
     | '/alternatives/$slug'
     | '/api/ask'
     | '/api/revalidate'
@@ -229,6 +250,7 @@ export interface FileRouteTypes {
     | '/alternatives'
     | '/apps'
     | '/collections'
+    | '/api/auth/$'
     | '/api/v1/taxonomy'
     | '/api/v1/apps/$slug'
     | '/api/v1/apps'
@@ -237,9 +259,10 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/ask'
+    | '/me'
     | '/new'
+    | '/sign-in'
     | '/submit'
-    | '/admin/login'
     | '/alternatives/$slug'
     | '/api/ask'
     | '/api/revalidate'
@@ -250,6 +273,7 @@ export interface FileRouteTypes {
     | '/alternatives/'
     | '/apps/'
     | '/collections/'
+    | '/api/auth/$'
     | '/api/v1/taxonomy'
     | '/api/v1/apps/$slug'
     | '/api/v1/apps/'
@@ -259,9 +283,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AskRoute: typeof AskRoute
+  MeRoute: typeof MeRoute
   NewRoute: typeof NewRoute
+  SignInRoute: typeof SignInRoute
   SubmitRoute: typeof SubmitRoute
-  AdminLoginRoute: typeof AdminLoginRoute
   AlternativesSlugRoute: typeof AlternativesSlugRoute
   ApiAskRoute: typeof ApiAskRoute
   ApiRevalidateRoute: typeof ApiRevalidateRoute
@@ -272,6 +297,7 @@ export interface RootRouteChildren {
   AlternativesIndexRoute: typeof AlternativesIndexRoute
   AppsIndexRoute: typeof AppsIndexRoute
   CollectionsIndexRoute: typeof CollectionsIndexRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiV1TaxonomyRoute: typeof ApiV1TaxonomyRoute
   ApiV1AppsSlugRoute: typeof ApiV1AppsSlugRoute
   ApiV1AppsIndexRoute: typeof ApiV1AppsIndexRoute
@@ -300,11 +326,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/me': {
+      id: '/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/new': {
       id: '/new'
       path: '/new'
       fullPath: '/new'
       preLoaderRoute: typeof NewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/submit': {
@@ -319,13 +359,6 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/login': {
-      id: '/admin/login'
-      path: '/admin/login'
-      fullPath: '/admin/login'
-      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/alternatives/': {
@@ -391,6 +424,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/taxonomy': {
       id: '/api/v1/taxonomy'
       path: '/api/v1/taxonomy'
@@ -419,9 +459,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AskRoute: AskRoute,
+  MeRoute: MeRoute,
   NewRoute: NewRoute,
+  SignInRoute: SignInRoute,
   SubmitRoute: SubmitRoute,
-  AdminLoginRoute: AdminLoginRoute,
   AlternativesSlugRoute: AlternativesSlugRoute,
   ApiAskRoute: ApiAskRoute,
   ApiRevalidateRoute: ApiRevalidateRoute,
@@ -432,6 +473,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlternativesIndexRoute: AlternativesIndexRoute,
   AppsIndexRoute: AppsIndexRoute,
   CollectionsIndexRoute: CollectionsIndexRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiV1TaxonomyRoute: ApiV1TaxonomyRoute,
   ApiV1AppsSlugRoute: ApiV1AppsSlugRoute,
   ApiV1AppsIndexRoute: ApiV1AppsIndexRoute,

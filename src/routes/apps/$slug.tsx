@@ -4,7 +4,9 @@ import { AppIcon } from "@/components/app-icon";
 import { AppList } from "@/components/app-row";
 import { CATEGORY_ICONS } from "@/components/icons";
 import { HealthPanel, HealthRing } from "@/components/health";
+import { HeartButton } from "@/components/heart-button";
 import { InstallPanel } from "@/components/install-panel";
+import { InstalledToggle } from "@/components/installed-toggle";
 import { Link } from "@/components/link";
 import { Container, SectionHeading } from "@/components/page-header";
 import { PlatformChips } from "@/components/platform-chips";
@@ -85,6 +87,8 @@ function AppPage() {
               >
                 Get
               </a>
+              <HeartButton slug={app.slug} name={app.name} size={20} className="-mx-2" />
+              <InstalledToggle slug={app.slug} />
               {app.homepageUrl && (
                 <a href={app.homepageUrl} target="_blank" rel="noreferrer" className="prose-link text-[0.95rem]">
                   Website
@@ -151,7 +155,7 @@ function AppPage() {
           </ul>
         </section>
 
-        <InstallPanel name={app.name} install={app.install} platforms={app.platforms} repoUrl={app.repoUrl} />
+        <InstallPanel slug={app.slug} name={app.name} install={app.install} platforms={app.platforms} repoUrl={app.repoUrl} />
 
         <div>
           <HealthPanel health={app.health} />

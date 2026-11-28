@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useActionState, type ReactNode } from "react";
 import { Link } from "@/components/link";
 import { Container, PageHeader } from "@/components/page-header";
+import { useViewer } from "@/components/viewer";
 import { CATEGORIES } from "@/data/taxonomy";
 import { PLATFORM_LABELS, PLATFORMS } from "@/lib/types";
 import { seo } from "@/lib/seo";
@@ -60,6 +61,7 @@ function SubmitForm() {
     (_prev, formData) => submitApp({ data: formData }),
     { status: "idle" },
   );
+  const { viewer } = useViewer();
 
   if (state.status === "success") {
     return (
@@ -79,8 +81,11 @@ function SubmitForm() {
             </ul>
           </div>
         )}
-        <Link href="/" className="mt-6 inline-block font-medium underline decoration-2 underline-offset-4">
-          Back to opendirectory
+        <Link
+          href={viewer ? "/me?tab=submissions" : "/"}
+          className="mt-6 inline-block font-medium underline decoration-2 underline-offset-4"
+        >
+          {viewer ? "Follow it on My apps" : "Back to opendirectory"}
         </Link>
       </div>
     );
@@ -203,7 +208,7 @@ function SubmitForm() {
         <legend className="font-display mb-1 pt-6 text-2xl">About you</legend>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Your name" name="submitterName" error={errors.submitterName}>
-            <input id="submitterName" name="submitterName" required defaultValue={v("submitterName")} className={inputCls} {...aria("submitterName")} />
+            <input id="submitterName" name="submitterName" required defaultValue={v("submitterName") ?? viewer?.name} className={inputCls} {...aria("submitterName")} />
           </Field>
           <Field label="Email" name="submitterEmail" hint="Only used to tell you about your submission." error={errors.submitterEmail}>
             <input
@@ -211,7 +216,7 @@ function SubmitForm() {
               name="submitterEmail"
               type="email"
               required
-              defaultValue={v("submitterEmail")}
+              defaultValue={v("submitterEmail") ?? viewer?.email}
               className={inputCls}
               {...aria("submitterEmail")}
             />

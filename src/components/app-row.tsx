@@ -2,6 +2,7 @@ import { Link } from "./link";
 import type { CatalogApp } from "@/lib/catalog-types";
 import { AppIcon } from "./app-icon";
 import { GetButton } from "./get-button";
+import { HeartButton } from "./heart-button";
 import { HealthBadge } from "./health";
 import { PlatformLine } from "./platform-chips";
 
@@ -24,7 +25,10 @@ export function AppRow({ app, note, compact = false }: { app: CatalogApp; note?:
             <PlatformLine platforms={app.platforms} />
           </div>
         </div>
-        <GetButton slug={app.slug} />
+        <div className="flex shrink-0 items-center gap-1">
+          <HeartButton slug={app.slug} name={app.name} size={17} />
+          <GetButton slug={app.slug} />
+        </div>
       </div>
     </li>
   );
