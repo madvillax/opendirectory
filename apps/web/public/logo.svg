@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="opendirectory">
+  <!--
+    opendirectory mascot: a little "o" in a baseball cap, waving and mid-step.
+    Black and white only. The sticker edge (white ring, thin black rim) is a
+    filter, so the mark reads on both white and black backgrounds.
+  -->
+  <defs>
+    <filter id="sticker" x="-25%" y="-25%" width="150%" height="150%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="9" result="rim" />
+      <feMorphology in="SourceAlpha" operator="dilate" radius="6" result="ring" />
+      <feFlood flood-color="#000" result="black" />
+      <feComposite in="black" in2="rim" operator="in" result="rimFill" />
+      <feFlood flood-color="#fff" result="white" />
+      <feComposite in="white" in2="ring" operator="in" result="ringFill" />
+      <feMerge>
+        <feMergeNode in="rimFill" />
+        <feMergeNode in="ringFill" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g filter="url(#sticker)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- sparkles -->
+    <path d="M30 40 L33 50 L43 53 L33 56 L30 66 L27 56 L17 53 L27 50 Z" fill="#000" />
+    <path d="M214 34 L217 43 L226 46 L217 49 L214 58 L211 49 L202 46 L211 43 Z" fill="#000" />
+
+    <!-- legs: rubber hose -->
+    <path d="M110 196 C 104 210, 92 214, 82 214" fill="none" stroke="#000" stroke-width="13" />
+    <path d="M146 198 C 150 212, 156 220, 160 226" fill="none" stroke="#000" stroke-width="13" />
+
+    <!-- shoes -->
+    <g transform="rotate(-24 72 214)">
+      <ellipse cx="72" cy="214" rx="26" ry="14" fill="#000" />
+      <path d="M52 210 Q 58 206 64 210 T 76 210 T 88 210" fill="none" stroke="#fff" stroke-width="3" />
+      <path d="M52 218 Q 58 214 64 218 T 76 218 T 88 218" fill="none" stroke="#fff" stroke-width="3" />
+    </g>
+    <ellipse cx="172" cy="230" rx="26" ry="13" fill="#000" />
+    <path d="M152 226 Q 162 222 174 224" fill="none" stroke="#fff" stroke-width="3" />
+
+    <!-- arms -->
+    <path d="M74 150 C 58 146, 50 132, 48 118" fill="none" stroke="#000" stroke-width="12" />
+    <path d="M184 156 C 198 160, 204 168, 206 178" fill="none" stroke="#000" stroke-width="12" />
+
+    <!-- body -->
+    <circle cx="128" cy="146" r="62" fill="#000" />
+
+    <!-- face: a big "o" eye with a shine, and a small smile -->
+    <ellipse cx="138" cy="146" rx="25" ry="31" fill="#fff" />
+    <ellipse cx="144" cy="149" rx="12" ry="19" fill="#000" />
+    <circle cx="140" cy="139" r="4.5" fill="#fff" />
+    <path d="M112 186 Q 128 196 146 186" fill="none" stroke="#fff" stroke-width="4" />
+
+    <!-- baseball cap: crown, seam, top button, brim out to the side -->
+    <path d="M66 114 C 62 58, 182 46, 190 104 Z" fill="#000" />
+    <path d="M128 54 C 134 72, 136 90, 134 106" fill="none" stroke="#fff" stroke-width="3.5" />
+    <circle cx="127" cy="53" r="7" fill="#000" stroke="#fff" stroke-width="3.5" />
+    <path d="M150 98 C 182 86, 224 90, 236 106 C 218 116, 178 116, 150 110 Z" fill="#000" stroke="#fff" stroke-width="4" />
+    <path d="M66 114 Q 126 98 190 104" fill="none" stroke="#fff" stroke-width="4" />
+
+    <!-- gloves: white, outlined in black -->
+    <g fill="#fff" stroke="#000" stroke-width="5">
+      <!-- waving hand -->
+      <path d="M36 118 C 28 112, 28 98, 36 94 C 34 84, 46 80, 50 88 C 52 80, 64 82, 62 92 C 70 92, 72 104, 64 110 C 62 122, 44 126, 36 118 Z" />
+      <path d="M48 100 L 50 92 M56 102 L 58 94" fill="none" stroke-width="3.5" />
+      <!-- fist -->
+      <path d="M196 176 C 192 166, 206 160, 214 166 C 224 166, 228 178, 222 186 C 222 196, 204 198, 198 190 C 192 188, 192 180, 196 176 Z" />
+      <path d="M208 172 C 212 176, 212 180, 208 184" fill="none" stroke-width="3.5" />
+    </g>
+  </g>
+</svg>
