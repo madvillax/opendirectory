@@ -1,7 +1,7 @@
 name: Weekly catalog jobs
 
 # Refreshes repository metrics and runs the OSS discovery agent every Monday.
-# Requires a hosted libSQL database (a local SQLite file doesn't persist in CI).
+# Runs against the Turso database.
 # Repository secrets: DATABASE_URL, DATABASE_AUTH_TOKEN, ANTHROPIC_API_KEY,
 # plus REVALIDATE_URL (the live site) and ADMIN_TOKEN so the site refreshes when the jobs finish.
 
@@ -26,6 +26,8 @@ jobs:
         with:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
+      - name: Apply migrations
+        run: bun run db:migrate
       - name: Refresh metrics
         run: bun run sync
       - name: Discover new apps

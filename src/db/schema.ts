@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text, real } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, real } from "drizzle-orm/sqlite-core";
 import type { InstallOption, Platform } from "@/lib/types";
 
 export const apps = sqliteTable("apps", {
@@ -32,7 +32,7 @@ export const apps = sqliteTable("apps", {
   latestVersion: text("latest_version"),
   archived: integer("archived", { mode: "boolean" }).notNull().default(false),
   syncedAt: text("synced_at"),
-});
+}, (t) => [index("apps_category_idx").on(t.category)]);
 
 export interface AutoCheck {
   ok: boolean;
@@ -63,7 +63,7 @@ export const submissions = sqliteTable("submissions", {
   reviewNote: text("review_note"),
   createdAt: text("created_at").notNull(),
   reviewedAt: text("reviewed_at"),
-});
+}, (t) => [index("submissions_status_idx").on(t.status)]);
 
 export interface AiVerdict {
   isEndUserApp: boolean;
@@ -109,7 +109,7 @@ export const discoveries = sqliteTable("discoveries", {
   status: text("status", { enum: ["pending", "approved", "rejected"] }).notNull().default("pending"),
   discoveredAt: text("discovered_at").notNull(),
   reviewedAt: text("reviewed_at"),
-});
+}, (t) => [index("discoveries_status_idx").on(t.status)]);
 
 export type AppRow = typeof apps.$inferSelect;
 export type NewAppRow = typeof apps.$inferInsert;
