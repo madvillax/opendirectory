@@ -1,0 +1,35 @@
+name: Weekly catalog jobs
+
+# Refreshes repository metrics and runs the OSS discovery agent every Monday.
+# Requires a hosted libSQL database (a local SQLite file doesn't persist in CI).
+# Repository secrets: DATABASE_URL, DATABASE_AUTH_TOKEN, ANTHROPIC_API_KEY,
+# plus REVALIDATE_URL (the live site) and ADMIN_TOKEN so the site refreshes when the jobs finish.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_AUTH_TOKEN: ${{ secrets.DATABASE_AUTH_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      REVALIDATE_URL: ${{ secrets.REVALIDATE_URL }}
+      ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Refresh metrics
+        run: bun run sync
+      - name: Discover new apps
+        run: bun run discover -- --max 15
