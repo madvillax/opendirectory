@@ -7,7 +7,7 @@ import * as schema from "./schema";
 /**
  * One database handle per process.
  *
- * Locally this is a SQLite file under `apps/web/data/`. In production, set
+ * Locally this is a SQLite file under `data/`. In production, set
  * DATABASE_URL to a libsql:// URL (e.g. Turso) and DATABASE_AUTH_TOKEN — the
  * same code path works for both, which is why we use libSQL over a
  * runtime-specific driver like `bun:sqlite`.

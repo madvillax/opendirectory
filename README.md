@@ -6,7 +6,7 @@ An app store for open-source software. OpenDirectory is a curated catalog of hig
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | **Web platform** (`apps/web`): catalog, search, collections, alternatives, AI recommendations, submissions, discovery agent | Built |
+| 1 | **Web platform** catalog, search, collections, alternatives, AI recommendations, submissions, discovery agent | Built |
 | 2 | Desktop app (Rust + GPUI): installs, updates and installed-app tracking | Planned, will use `/api/v1` |
 | 3 | Android app: browse and install Android apps | Planned, will use `/api/v1` |
 
@@ -15,7 +15,6 @@ An app store for open-source software. OpenDirectory is a curated catalog of hig
 Requires [Bun](https://bun.sh) 1.4+.
 
 ```bash
-cd apps/web
 bun install
 cp .env.example .env.local        # optional: add keys (see below)
 bun run db:seed                   # load the curated catalog into SQLite
@@ -52,7 +51,7 @@ seed-apps.ts ──db:seed──▶ SQLite / libSQL ◀── sync (GitHub metri
 - **Discovery agent** (`src/lib/discovery.ts`). A weekly pipeline: GitHub topic search (rotating weekly), licence and health filters, then Claude reviews the README against the published criteria. The results go to `/admin`. Nothing is published automatically.
 - **Public API.** `GET /api/v1/apps`, `/api/v1/apps/:slug` and `/api/v1/taxonomy`, with CORS enabled. The desktop and Android apps will use this API.
 
-## Commands (from `apps/web`)
+## Commands
 
 | Command | Does |
 |---|---|

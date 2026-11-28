@@ -15,7 +15,7 @@ async function LoginBody() {
   ) : (
     <p className="mt-4 text-muted">
       The review queue is turned off. Set <code className="font-mono">ADMIN_TOKEN</code> (16+ characters) in{" "}
-      <code className="font-mono">apps/web/.env.local</code> and restart the server.
+      <code className="font-mono">.env.local</code> and restart the server.
     </p>
   );
 }
