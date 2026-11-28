@@ -1,8 +1,6 @@
-"use client";
-
 import { Menu, PanelLeft, X } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "./link";
+import { useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppIcon } from "./app-icon";
 import { LogoMark } from "./logo";
@@ -144,7 +142,7 @@ function SidebarContent({ pathname, data }: { pathname: string; data: SidebarDat
 
 /** Fixed left column on large screens. */
 export function Sidebar({ data }: { data: SidebarData }) {
-  const pathname = usePathname();
+  const pathname = useLocation({ select: (l) => l.pathname });
   return (
     <>
       <aside
@@ -169,7 +167,7 @@ export function Sidebar({ data }: { data: SidebarData }) {
 
 /** Menu button plus slide-over drawer for small screens. */
 export function MobileNav({ data }: { data: SidebarData }) {
-  const pathname = usePathname();
+  const pathname = useLocation({ select: (l) => l.pathname });
   // The drawer is "open for this route": navigating anywhere closes it without an effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;

@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect } from "@tanstack/react-router";
+import { getCookie } from "@tanstack/react-start/server";
 
 /**
  * Single-editor auth for the review queue: one shared ADMIN_TOKEN from the
@@ -25,16 +25,15 @@ export function sessionValue(): string {
   return digest(process.env.ADMIN_TOKEN!).toString("hex");
 }
 
-export async function isAdmin(): Promise<boolean> {
-  // Read the cookie before anything else: it marks this render as per-request,
-  // so a build without ADMIN_TOKEN can't bake a permanent redirect into /admin.
-  const value = (await cookies()).get(ADMIN_COOKIE)?.value;
+/** Reads the session cookie of the current request. Server functions only. */
+export function isAdmin(): boolean {
+  const value = getCookie(ADMIN_COOKIE);
   if (!adminConfigured()) return false;
   if (!value || value.length !== 64) return false;
   return timingSafeEqual(Buffer.from(value, "hex"), Buffer.from(sessionValue(), "hex"));
 }
 
-/** Call at the top of every admin server action. */
-export async function requireAdmin(): Promise<void> {
-  if (!(await isAdmin())) redirect("/admin/login");
+/** Call at the top of every admin server function. */
+export function requireAdmin(): void {
+  if (!isAdmin()) throw redirect({ to: "/admin/login" });
 }

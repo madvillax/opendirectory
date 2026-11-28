@@ -1,5 +1,3 @@
-"use client";
-
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { PLATFORM_LABELS, type InstallOption, type Platform } from "@/lib/types";

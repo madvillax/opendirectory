@@ -1,5 +1,5 @@
 import { Check, ChevronDown, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
+import { Link } from "./link";
 
 /**
  * An outlined pill that opens a small menu of links. Built on <details>, so it

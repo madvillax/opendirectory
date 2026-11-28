@@ -5,7 +5,6 @@
  */
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- a small static SVG; next/image adds nothing here
     <img src="/logo.svg" alt="" width={size} height={size} className="shrink-0" style={{ width: size, height: size }} />
   );
 }

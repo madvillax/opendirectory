@@ -1,5 +1,3 @@
-"use client";
-
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
 import { PREFS_EVENT, SIDEBAR_KEY, THEME_KEY } from "@/lib/prefs";

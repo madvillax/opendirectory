@@ -1,13 +1,13 @@
 import { Search } from "lucide-react";
-import Form from "next/form";
-import Link from "next/link";
+import { SearchForm } from "./search-form";
+import { Link } from "./link";
 import { LogoMark } from "./logo";
 import { ThemeToggle } from "./preferences";
 import { MobileNav, type SidebarData } from "./sidebar";
 
 function SearchField({ id, className = "" }: { id: string; className?: string }) {
   return (
-    <Form action="/apps" role="search" className={className}>
+    <SearchForm role="search" className={className}>
       <label htmlFor={id} className="sr-only">
         Search apps
       </label>
@@ -22,7 +22,7 @@ function SearchField({ id, className = "" }: { id: string; className?: string })
           className="min-w-0 flex-1 bg-transparent text-[0.92rem] outline-none placeholder:text-muted"
         />
       </div>
-    </Form>
+    </SearchForm>
   );
 }
 

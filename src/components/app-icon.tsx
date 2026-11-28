@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 
 // Theme-aware monogram tiles (CSS variables flip with light/dark).
@@ -34,7 +32,6 @@ export function AppIcon({ name, slug, iconOwner, size = 56 }: Props) {
 
   if (iconOwner && !failed) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- remote avatars, sized in CSS
       <img
         src={`https://github.com/${iconOwner}.png?size=${Math.min(size * 2, 256)}`}
         alt=""

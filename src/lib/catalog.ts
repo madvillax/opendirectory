@@ -1,4 +1,3 @@
-import { cacheLife, cacheTag } from "next/cache";
 import { desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { CATEGORIES, COLLECTIONS, PROPRIETARY } from "@/data/taxonomy";
@@ -10,21 +9,44 @@ import { alternativesFor } from "./recommend";
 /**
  * Read side of the catalog.
  *
- * The whole published catalog is loaded through one cached function tagged
- * "apps". Every page derives what it needs from it, and admin actions call
- * `updateTag("apps")` after approving something so the change shows at once.
+ * The whole published catalog is loaded once and kept in memory for an hour.
+ * Every page derives what it needs from it. Admin actions and
+ * POST /api/revalidate call `invalidateCatalog()` so changes show at once.
+ * The cache is per server process, which suits a single Bun server; with
+ * several instances, call /api/revalidate on each or shorten CACHE_MS.
  */
 
-export const CATALOG_TAG = "apps";
+const CACHE_MS = 60 * 60_000;
 
-export async function getCatalog(): Promise<CatalogApp[]> {
-  "use cache";
-  cacheTag(CATALOG_TAG);
-  cacheLife("hours");
-  const db = await getDb();
-  const rows = await db.select().from(schema.apps).where(eq(schema.apps.status, "published"));
-  const now = new Date();
-  return rows.map((row) => withHealth(rowToApp(row), now)).sort((a, b) => a.name.localeCompare(b.name));
+type Entry<T> = { at: number; value: Promise<T> };
+type LatestRun = typeof schema.discoveryRuns.$inferSelect | null;
+const store = globalThis as unknown as { __odCatalog?: Entry<CatalogApp[]>; __odLatestRun?: Entry<LatestRun> };
+
+/** Returns the cached promise while it's fresh; failed loads aren't kept. */
+function remember<T>(get: () => Entry<T> | undefined, set: (e: Entry<T> | undefined) => void, load: () => Promise<T>): Promise<T> {
+  const hit = get();
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
+  const value = load();
+  set({ at: Date.now(), value });
+  value.catch(() => {
+    if (get()?.value === value) set(undefined);
+  });
+  return value;
+}
+
+/** Drops cached catalog data; the next request reads the database again. */
+export function invalidateCatalog(): void {
+  store.__odCatalog = undefined;
+  store.__odLatestRun = undefined;
+}
+
+export function getCatalog(): Promise<CatalogApp[]> {
+  return remember(() => store.__odCatalog, (e) => (store.__odCatalog = e), async () => {
+    const db = await getDb();
+    const rows = await db.select().from(schema.apps).where(eq(schema.apps.status, "published"));
+    const now = new Date();
+    return rows.map((row) => withHealth(rowToApp(row), now)).sort((a, b) => a.name.localeCompare(b.name));
+  });
 }
 
 export async function getApp(slug: string): Promise<CatalogApp | undefined> {
@@ -63,13 +85,12 @@ export async function getRecentAdditions(limit = 8): Promise<CatalogApp[]> {
     .slice(0, limit);
 }
 
-export async function getLatestRun() {
-  "use cache";
-  cacheTag(CATALOG_TAG);
-  cacheLife("hours");
-  const db = await getDb();
-  const [run] = await db.select().from(schema.discoveryRuns).orderBy(desc(schema.discoveryRuns.id)).limit(1);
-  return run ?? null;
+export function getLatestRun(): Promise<LatestRun> {
+  return remember(() => store.__odLatestRun, (e) => (store.__odLatestRun = e), async () => {
+    const db = await getDb();
+    const [run] = await db.select().from(schema.discoveryRuns).orderBy(desc(schema.discoveryRuns.id)).limit(1);
+    return run ?? null;
+  });
 }
 
 /** Categories ranked by current activity (see rankHotCategories). */

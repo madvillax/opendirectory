@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import { Link } from "./link";
 import type { ReactNode } from "react";
 import type { CatalogApp } from "@/lib/catalog-types";
 import { AppIcon } from "./app-icon";

@@ -1,4 +1,5 @@
 import { createClient, type Client } from "@libsql/client";
+import "@tanstack/react-start/server-only";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 

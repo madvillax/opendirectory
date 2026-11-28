@@ -5,7 +5,7 @@
  */
 export async function notifySiteOfCatalogChange(log: (line: string) => void = console.log): Promise<void> {
   const token = process.env.ADMIN_TOKEN;
-  const base = process.env.REVALIDATE_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const base = process.env.REVALIDATE_URL ?? process.env.SITE_URL ?? "http://localhost:3000";
   if (!token) {
     log("Site refresh skipped: set ADMIN_TOKEN so the live site picks up changes immediately.");
     return;

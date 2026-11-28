@@ -1,0 +1,79 @@
+/// <reference types="vite/client" />
+import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { SidebarShortcut } from "@/components/preferences";
+import { Sidebar } from "@/components/sidebar";
+import { SiteFooter } from "@/components/site-footer";
+import { Topbar } from "@/components/topbar";
+import { PREFS_SCRIPT } from "@/lib/prefs";
+import { SITE_NAME, seo } from "@/lib/seo";
+import { fetchSidebar } from "@/server/catalog";
+import appCss from "@/styles/app.css?url";
+
+export const Route = createRootRoute({
+  loader: () => fetchSidebar(),
+  // The sidebar barely changes; don't refetch it on every navigation.
+  staleTime: 5 * 60_000,
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "color-scheme", content: "light dark" },
+      { name: "theme-color", media: "(prefers-color-scheme: light)", content: "#ffffff" },
+      { name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#000000" },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:type", content: "website" },
+      ...seo({
+        description:
+          "A curated catalog of open-source apps for Mac, Windows, Linux and Android, with health scores, alternatives to proprietary software and AI-powered discovery.",
+      }),
+    ],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+    ],
+  }),
+  shellComponent: RootDocument,
+  component: RootLayout,
+});
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    // The inline script sets data-theme / data-sidebar before hydration, so <html> attributes differ by design.
+    <html lang="en" className="antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
+        <HeadContent />
+      </head>
+      <body className="min-h-dvh">
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootLayout() {
+  const sidebar = Route.useLoaderData();
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+      >
+        Skip to content
+      </a>
+      <SidebarShortcut />
+      <Sidebar data={sidebar} />
+      <div className="app-main relative flex flex-col">
+        <Topbar sidebar={sidebar} />
+        <main id="main" className="flex-1">
+          <Outlet />
+        </main>
+        <SiteFooter />
+      </div>
+    </>
+  );
+}

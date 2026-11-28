@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import Form from "next/form";
+import { SearchForm } from "./search-form";
 
 interface Props {
   defaultValue?: string;
@@ -12,7 +12,7 @@ interface Props {
 export function SearchBox({ defaultValue, size = "page", placeholder, hidden }: Props) {
   const hero = size === "hero";
   return (
-    <Form action="/apps" role="search" className="w-full">
+    <SearchForm role="search" className="w-full">
       {hidden &&
         Object.entries(hidden).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
       <label htmlFor={`q-${size}`} className="sr-only">
@@ -42,6 +42,6 @@ export function SearchBox({ defaultValue, size = "page", placeholder, hidden }: 
           Search
         </button>
       </div>
-    </Form>
+    </SearchForm>
   );
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "./link";
 
 /** The App Store "Get" pill: soft grey with blue text. Leads to the install section. */
 export function GetButton({ slug, label = "Get" }: { slug: string; label?: string }) {

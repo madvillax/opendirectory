@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "./link";
 import type { CatalogApp } from "@/lib/catalog-types";
 import type { Collection } from "@/lib/types";
 import { AppIcon } from "./app-icon";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "./link";
 import type { ReactNode } from "react";
 
 /** `wide` is for image grids that should use the whole window, like the masonry feeds. */

@@ -13,9 +13,6 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
 
 # production
 /build
@@ -34,14 +31,16 @@ yarn-error.log*
 .env*
 !.env.example
 
-# vercel
-.vercel
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 # Local SQLite database (not the src/data catalog)
 /data/
 
 # CI throwaway database
 /ci.db*
+
+# TanStack Start / Vite / Nitro build output
+/.output/
+/.nitro/
+/.tanstack/

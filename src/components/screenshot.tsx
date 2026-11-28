@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, type ReactNode } from "react";
 
 /**
@@ -22,7 +20,6 @@ export function Screenshot({
   if (!src || failed) return <>{fallback}</>;
   return (
     <div className="w-full" style={{ aspectRatio: ratio }}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- remote README images on arbitrary hosts */}
       <img
         src={src}
         alt=""
