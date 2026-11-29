@@ -300,226 +300,146 @@ body {
   .heart-pop { animation: none; }
 }
 
-/* ── Landing: the GitHub → AI review → opendirectory pipeline ──────────────
-   Positions come from the component in container units; this sheet only
-   draws the zones and times the transitions. */
+/* ── Landing: the GitHub → AI review → folder trail ─────────────────────────
+   Geometry and timing live in train.tsx; this only paints it. */
 
-.od-stage {
-  container-type: size;
-  height: 440px;
-  --arrive: 800ms; /* when a candidate settles in the review gate */
-  --tick: 170ms; /* gap between checks */
+.od-train {
+  height: 420px;
 }
-.od-zone {
-  position: absolute;
-  padding: 18px 20px;
-}
-.od-zone-source {
-  left: 0;
-  top: 8%;
-  width: 28%;
-}
-.od-zone-gate {
-  left: 32%;
-  width: 34%;
-  top: 8%;
-  height: 84%;
-}
-.od-gate-checks {
-  position: absolute;
-  left: 38%;
-  right: 18px;
-  top: 52%;
-  transform: translateY(-42%);
-}
-.od-zone-dir {
-  left: 70%;
-  width: 30%;
-  top: 8%;
-  height: 84%;
-}
-/* A faint track the candidates follow. */
-.od-stage::before {
-  content: "";
-  position: absolute;
-  left: 25%;
-  right: 30%;
-  top: 52%;
-  border-top: 1.5px dashed var(--line);
-}
-
-@media (max-width: 767px) {
-  .od-stage {
-    height: 760px;
-  }
-  .od-stage::before {
-    display: none;
-  }
-  .od-zone-source {
-    top: 0;
-    width: 100%;
-    padding: 0 4px;
-  }
-  .od-zone-gate {
-    left: 0;
-    width: 100%;
-    top: 21%;
-    height: 40%;
-  }
-  .od-gate-checks {
-    left: 34%;
-    top: 52%;
-  }
-  .od-zone-dir {
-    left: 0;
-    width: 100%;
-    top: 64%;
-    height: 36%;
+@media (max-width: 639px) {
+  .od-train {
+    height: 340px;
   }
 }
-
-.od-tokens {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+/* Above the fixed sidebar, so the ribbon can reach the folder inside it. */
+.od-train > svg {
+  z-index: 31;
 }
-.od-token {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 48px;
-  height: 48px;
-  transition:
-    transform 0.8s cubic-bezier(0.65, 0, 0.25, 1),
-    opacity 0.5s ease;
-  will-change: transform;
+.od-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
 }
-.od-token-face {
-  display: block;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--line);
-  /* The shape change lands as the icon reaches the directory. */
-  transition:
-    border-radius 0.45s ease 0.35s,
-    box-shadow 0.3s ease;
+/* Unreviewed repos look a little washed out; colour comes back once approved. */
+.od-car-avatar {
+  filter: grayscale(0.5);
+  opacity: 0.85;
 }
-.od-token-face[data-shape="squircle"] {
-  border-radius: 23%;
+.od-car-blank {
+  fill: var(--surface);
 }
-.od-token-label {
-  position: absolute;
-  left: calc(100% + 12px);
-  top: 50%;
-  transform: translateY(-50%);
-  white-space: nowrap;
-  color: var(--muted);
-  transition: opacity 0.25s ease;
+.od-car-ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
 }
-.od-token[data-phase="queue"] {
-  animation: od-enter 0.6s ease both;
+.od-car-ring-bad {
+  stroke: var(--red);
+  stroke-width: 2;
 }
-.od-token[data-phase="dropped"] {
-  transition:
-    transform 0.7s cubic-bezier(0.5, 0, 0.9, 0.4),
-    opacity 0.5s ease 0.15s;
+.od-ribbon {
+  fill: none;
+  stroke-width: 34;
 }
-.od-token[data-phase="gate"] .od-token-face {
-  animation: od-ring-pass 0.3s ease calc(var(--arrive) + 5 * var(--tick)) both;
+.od-ribbon-stop {
+  stop-color: var(--ink);
 }
-.od-token[data-phase="gate"] .od-token-reject {
-  animation-name: od-ring-fail;
+.od-ribbon-backing {
+  fill: #fff;
+}
+.od-blob {
+  fill: var(--canvas);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.od-bars rect {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: od-bar 1.4s ease-in-out infinite;
+  transition: fill 0.3s ease;
+}
+/* Busy while a repo is in review: faster, taller, blue. */
+.od-bars-busy rect {
+  fill: var(--blue);
+  animation-duration: 0.55s;
+}
+@keyframes od-bar {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+.od-label-mark {
+  fill: var(--muted);
+}
+.od-train-label-text {
+  fill: var(--muted);
+  font-size: 14px;
+  font-family: var(--font-questrial), system-ui, sans-serif;
+}
+.od-spark {
+  fill: var(--blue);
+}
+.od-verdict-ok,
+.od-verdict-bad {
+  font-size: 13.5px;
+  font-family: var(--font-questrial), system-ui, sans-serif;
+}
+.od-verdict-ok {
+  fill: var(--green);
+}
+.od-verdict-bad {
+  fill: var(--red);
+}
+.od-puff {
+  fill: var(--red);
+}
+.od-puff-x {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
-.od-check {
-  color: var(--faint);
+/* The blue folder: its front flap dips open as an app drops in. */
+.od-folder-flap {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
 }
-.od-check[data-state="pass"],
-.od-check[data-state="fail"] {
-  animation: od-check-on 0.2s ease calc(var(--arrive) + var(--k) * var(--tick)) both;
+.od-folder-open .od-folder-flap {
+  animation: od-flap 0.42s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
-.od-check-dot {
-  box-shadow: inset 0 0 0 1.5px var(--line);
+.od-folder-open svg {
+  animation: od-folder-bump 0.42s ease;
 }
-.od-check[data-state="pass"] .od-check-dot {
-  animation: od-dot-pass 0.2s ease calc(var(--arrive) + var(--k) * var(--tick)) both;
-}
-.od-check[data-state="fail"] .od-check-dot {
-  animation: od-dot-fail 0.2s ease calc(var(--arrive) + var(--k) * var(--tick)) both;
-}
-.od-verdict {
-  animation: od-fade 0.3s ease calc(var(--arrive) + var(--k) * var(--tick)) both;
-}
-.od-verdict[data-state="pass"] {
-  color: var(--green);
-}
-.od-verdict[data-state="fail"] {
-  color: var(--red);
-}
-
-@keyframes od-enter {
-  from {
-    opacity: 0;
+@keyframes od-flap {
+  0%,
+  100% {
+    transform: scaleY(1) skewX(0deg);
+  }
+  35% {
+    transform: scaleY(0.78) skewX(-6deg);
   }
 }
-@keyframes od-fade {
-  from {
-    opacity: 0;
+@keyframes od-folder-bump {
+  0%,
+  100% {
+    transform: translateY(0);
   }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes od-check-on {
-  from {
-    color: var(--faint);
-  }
-  to {
-    color: var(--ink);
+  35% {
+    transform: translateY(2px);
   }
 }
-@keyframes od-dot-pass {
-  from {
-    background: transparent;
-    color: transparent;
-  }
-  to {
-    background: var(--green);
-    color: #fff;
-    box-shadow: none;
-  }
-}
-@keyframes od-dot-fail {
-  from {
-    background: transparent;
-    color: transparent;
-  }
-  to {
-    background: var(--red);
-    color: #fff;
-    box-shadow: none;
-  }
-}
-@keyframes od-ring-pass {
-  to {
-    box-shadow: 0 0 0 3px var(--green);
-  }
-}
-@keyframes od-ring-fail {
-  to {
-    box-shadow: 0 0 0 3px var(--red);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .od-token,
-  .od-token-face {
-    transition: none;
-  }
-  .od-stage * {
-    animation-delay: 0s !important;
-    animation-duration: 1ms !important;
+  .od-bars rect,
+  .od-folder-open .od-folder-flap,
+  .od-folder-open svg {
+    animation: none;
   }
 }
 

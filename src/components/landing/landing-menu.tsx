@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Link } from "../link";
+import { BlueFolder } from "./blue-folder";
 import { LogoMark } from "../logo";
 import { ThemeToggle } from "../preferences";
 
@@ -53,7 +54,7 @@ function NavList({ onPick, size = "sm" }: { onPick?: () => void; size?: "sm" | "
 }
 
 /** Wide screens: a slim column fixed to the left edge, like a book's spine. */
-export function LandingSidebar() {
+export function LandingSidebar({ appCount }: { appCount: number }) {
   useNumberShortcuts();
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[200px] flex-col border-r border-line bg-canvas px-6 pb-6 pt-7 lg:flex">
@@ -63,7 +64,13 @@ export function LandingSidebar() {
       <nav aria-label="Main" className="mt-10">
         <NavList />
       </nav>
-      <div className="mt-auto -ml-2.5">
+      {/* Where the hero's ribbon delivers apps. */}
+      <div className="mt-auto">
+        <BlueFolder width={62} />
+        <p className="mt-2 text-[0.92rem]">opendirectory</p>
+        <p className="text-[0.85rem] text-muted">{appCount} apps</p>
+      </div>
+      <div className="mt-6 -ml-2.5">
         <ThemeToggle />
       </div>
     </aside>

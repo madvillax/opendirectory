@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppIcon } from "@/components/app-icon";
 import { LandingMenu, LandingSidebar } from "@/components/landing/landing-menu";
 import { MascotFooter } from "@/components/landing/mascot-footer";
-import { Pipeline } from "@/components/landing/pipeline";
+import { Train } from "@/components/landing/train";
 import { Link } from "@/components/link";
 import { LogoMark } from "@/components/logo";
 import { seo } from "@/lib/seo";
@@ -18,15 +18,6 @@ export const Route = createFileRoute("/")({
   }),
   component: LandingPage,
 });
-
-const STEPS = [
-  { title: "Found on GitHub", body: "A discovery agent watches GitHub for new projects people can actually install." },
-  {
-    title: "Checked by AI",
-    body: "Each one is checked for an open licence, recent releases and a real way to install it. An editor signs off.",
-  },
-  { title: "Listed on opendirectory", body: "What passes gets a page, a health score from 0 to 100 and install steps." },
-];
 
 function TryButton({ size = "md" }: { size?: "sm" | "md" }) {
   return (
@@ -46,7 +37,7 @@ function LandingPage() {
 
   return (
     <div className="min-h-dvh overflow-x-clip lg:pl-[200px]">
-      <LandingSidebar />
+      <LandingSidebar appCount={appCount} />
       <header className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-5 sm:h-20 sm:px-10">
         <LandingMenu />
         <Link href="/" aria-label="opendirectory" className="flex items-center gap-2.5 lg:hidden">
@@ -61,7 +52,7 @@ function LandingPage() {
       <main id="main">
         <section className="mx-auto max-w-[1200px] px-5 pt-12 sm:px-10 sm:pt-16">
           <h1 className="od-hero-title font-display text-balance md:whitespace-nowrap">Open-source apps, checked for you.</h1>
-          <div className="mt-8 flex flex-col gap-8 sm:mt-10 md:flex-row md:items-end md:justify-between">
+          <div className="mt-6 flex flex-col items-start gap-7 sm:mt-8">
             <p className="max-w-[46ch] text-[1.12rem] leading-relaxed text-muted">
               {appCount} free apps for Mac, Windows, Linux and Android. Every one is open source, maintained and ready to
               install.
@@ -74,16 +65,8 @@ function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-16 sm:mt-20">
-            <Pipeline apps={pipeline} appCount={appCount} />
-            <ol className="mt-6 grid gap-6 md:mt-4 md:grid-cols-[28%_1fr_30%] md:gap-[4%]">
-              {STEPS.map((s) => (
-                <li key={s.title}>
-                  <h2 className="text-[1.02rem]">{s.title}</h2>
-                  <p className="mt-1.5 max-w-[36ch] text-[0.93rem] text-muted">{s.body}</p>
-                </li>
-              ))}
-            </ol>
+          <div className="mt-6 sm:mt-4">
+            <Train apps={pipeline} />
           </div>
         </section>
 
