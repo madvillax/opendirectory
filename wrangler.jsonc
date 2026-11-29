@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "opendirectory",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-11-27",
+  // Node APIs the server needs: process.env (secrets below), node:crypto, Better Auth.
+  // With this flag and a compatibility date after 2025-04-01, vars and secrets
+  // are also readable through process.env.
+  "compatibility_flags": ["nodejs_compat"],
+  // Public, non-secret settings. Secrets are set with `wrangler secret put`:
+  // DATABASE_URL, DATABASE_AUTH_TOKEN, BETTER_AUTH_SECRET, ADMIN_TOKEN,
+  // GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ANTHROPIC_API_KEY (optional), GITHUB_TOKEN (optional).
+  "vars": {
+    "SITE_URL": "https://opendirectory.superplexer.com",
+    "ADMIN_EMAILS": "mohits08160@gmail.com"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

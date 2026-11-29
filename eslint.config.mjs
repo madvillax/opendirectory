@@ -5,7 +5,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores([".output/**", ".nitro/**", ".tanstack/**", "src/routeTree.gen.ts", "drizzle/**", "data/**"]),
+  globalIgnores(["dist/**", ".wrangler/**", ".output/**", ".nitro/**", ".tanstack/**", "src/routeTree.gen.ts", "drizzle/**", "data/**"]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
   reactHooks.configs.flat["recommended-latest"] ?? reactHooks.configs.flat.recommended,

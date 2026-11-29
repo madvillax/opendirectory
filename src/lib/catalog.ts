@@ -12,25 +12,27 @@ import { alternativesFor } from "./recommend";
  * The whole published catalog is loaded once and kept in memory for an hour.
  * Every page derives what it needs from it. Admin actions and
  * POST /api/revalidate call `invalidateCatalog()` so changes show at once.
- * The cache is per server process, which suits a single Bun server; with
- * several instances, call /api/revalidate on each or shorten CACHE_MS.
+ * The cache lives in each server instance (a Worker isolate on Cloudflare),
+ * so other instances pick up changes when their copy expires.
  */
 
 const CACHE_MS = 60 * 60_000;
 
-type Entry<T> = { at: number; value: Promise<T> };
+type Entry<T> = { at: number; value: T };
 type LatestRun = typeof schema.discoveryRuns.$inferSelect | null;
 const store = globalThis as unknown as { __odCatalog?: Entry<CatalogApp[]>; __odLatestRun?: Entry<LatestRun> };
 
-/** Returns the cached promise while it's fresh; failed loads aren't kept. */
-function remember<T>(get: () => Entry<T> | undefined, set: (e: Entry<T> | undefined) => void, load: () => Promise<T>): Promise<T> {
+/**
+ * Returns the cached value while it's fresh, otherwise loads and stores it.
+ * Only finished results are shared, never a pending load: on Cloudflare
+ * Workers a promise started by one request is cancelled when that request
+ * ends, so another visitor must never wait on it.
+ */
+async function remember<T>(get: () => Entry<T> | undefined, set: (e: Entry<T> | undefined) => void, load: () => Promise<T>): Promise<T> {
   const hit = get();
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
-  const value = load();
+  const value = await load();
   set({ at: Date.now(), value });
-  value.catch(() => {
-    if (get()?.value === value) set(undefined);
-  });
   return value;
 }
 

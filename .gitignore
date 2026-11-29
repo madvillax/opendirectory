@@ -42,5 +42,11 @@ yarn-error.log*
 
 # TanStack Start / Vite / Nitro build output
 /.output/
+/dist/
 /.nitro/
 /.tanstack/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example

@@ -73,7 +73,9 @@ seed-apps.ts ──db:seed──▶     Turso      ◀── sync (GitHub metric
 
 | Command | Does |
 |---|---|
-| `bun run dev` / `build` / `start` | Vite dev server, production build (`.output/`), production Bun server |
+| `bun run dev` / `build` | Vite dev server / production build for Cloudflare Workers (`dist/`) |
+| `bun run preview` | Build, then run it locally in the Workers runtime (`wrangler dev`, secrets from `.dev.vars`) |
+| `bun run deploy` | Build and deploy to Cloudflare Workers |
 | `bun test` | Unit tests for health, search, recommendations and seed integrity |
 | `bun run typecheck` / `lint` | TypeScript and ESLint |
 | `bun run db:local` | Local Turso server on `data/opendirectory.db` (port 8080) |
@@ -85,6 +87,18 @@ seed-apps.ts ──db:seed──▶     Turso      ◀── sync (GitHub metric
 
 `.github/workflows/weekly.yml` runs `sync` and `discover` every Monday against the Turso database.
 
+## Deploying (Cloudflare Workers)
+
+The site runs on Cloudflare Workers (`wrangler.jsonc`, with `nodejs_compat` so server code can read `process.env`). Public settings (`SITE_URL`, `ADMIN_EMAILS`) are `vars` in `wrangler.jsonc`; everything secret is a Worker secret:
+
+```bash
+bunx wrangler secret put DATABASE_URL          # also DATABASE_AUTH_TOKEN, BETTER_AUTH_SECRET, ADMIN_TOKEN,
+bunx wrangler secret put GOOGLE_CLIENT_ID      # GOOGLE_CLIENT_SECRET, GITHUB_TOKEN, ANTHROPIC_API_KEY (optional)
+bun run deploy
+```
+
+Add `<SITE_URL>/api/auth/callback/google` as an authorised redirect URI on the Google OAuth client. The catalog cache lives in each Worker instance, so after `sync` or `discover` other instances refresh within the hour.
+
 ## Tech
 
-[TanStack Start](https://tanstack.com/start) (Vite, file-based routes in `src/routes`, server functions, Nitro's Bun preset), React 19, TypeScript, Tailwind CSS 4, Bun, Drizzle ORM on Turso (libSQL), Zod, and the Anthropic SDK (`claude-opus-5-5`, with server-side refusal fallbacks).
+[TanStack Start](https://tanstack.com/start) (Vite, file-based routes in `src/routes`, server functions, deployed to Cloudflare Workers), React 19, TypeScript, Tailwind CSS 4, Bun, Drizzle ORM on Turso (libSQL), Zod, and the Anthropic SDK (`claude-opus-5-5`, with server-side refusal fallbacks).
