@@ -122,3 +122,35 @@ export const fetchNew = createServerFn().handler(async () => {
   const [recent, run] = await Promise.all([getRecentAdditions(30), getLatestRun()]);
   return { recent, run };
 });
+
+/** Apps that ride through the landing-page pipeline, in order. */
+const PIPELINE = ["signal", "vlc", "bitwarden", "blender", "localsend", "immich", "obs-studio", "zed", "jellyfin", "syncthing", "penpot", "logseq", "neovim", "rustdesk"];
+const LANDING_SWAPS = ["photoshop", "microsoft-office", "notion", "1password", "dropbox"];
+const LANDING_STICKERS = ["browsers", "security", "productivity", "design", "video", "development", "files"];
+
+export const fetchLanding = createServerFn().handler(async () => {
+  const [catalog, alternatives, hot] = await Promise.all([getCatalog(), getAlternativeIndex(), getHotCategories()]);
+  const bySlug = new Map(catalog.map((a) => [a.slug, a]));
+  const withLogo = (a: CatalogApp | undefined): a is CatalogApp => Boolean(a?.iconOwner && a.githubRepo);
+  const pipeline = PIPELINE.map((s) => bySlug.get(s)).filter(withLogo);
+  // If the catalog changes, top the list up with the healthiest apps that have a logo.
+  for (const a of [...catalog].sort((x, y) => (y.health.score ?? -1) - (x.health.score ?? -1))) {
+    if (pipeline.length >= 12) break;
+    if (withLogo(a) && !pipeline.includes(a)) pipeline.push(a);
+  }
+  const stickers = LANDING_STICKERS.map((s) => hot.find((c) => c.slug === s)).filter((c) => c !== undefined);
+  return {
+    appCount: catalog.length,
+    pipeline: pipeline.map((a) => ({
+      slug: a.slug,
+      name: a.name,
+      iconOwner: a.iconOwner as string,
+      repo: a.githubRepo as string,
+      score: a.health.score,
+    })),
+    swaps: LANDING_SWAPS.map((slug) => alternatives.find((a) => a.slug === slug))
+      .filter((a) => a !== undefined)
+      .map((s) => ({ slug: s.slug, name: s.name, apps: s.apps.slice(0, 3).map(pickFace) })),
+    stickers: (stickers.length >= 4 ? stickers : hot.slice(0, 6)).map((c) => ({ slug: c.slug, name: c.name })),
+  };
+});

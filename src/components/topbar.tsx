@@ -36,7 +36,7 @@ export function Topbar({ sidebar }: { sidebar: SidebarData }) {
     <>
       <header className="sticky top-0 z-20 flex h-14 items-center gap-2 bg-paper/90 px-3 backdrop-blur lg:hidden">
         <MobileNav data={sidebar} />
-        <Link href="/" aria-label="opendirectory home" className="flex items-center gap-2">
+        <Link href="/discover" aria-label="opendirectory home" className="flex items-center gap-2">
           <LogoMark size={32} />
           <span className="text-[1rem]">opendirectory</span>
         </Link>

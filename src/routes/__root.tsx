@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
-import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
+import { HeadContent, Outlet, Scripts, createRootRoute, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { SidebarShortcut } from "@/components/preferences";
-import { Sidebar } from "@/components/sidebar";
+import { Sidebar, type SidebarData } from "@/components/sidebar";
 import { SiteFooter } from "@/components/site-footer";
 import { Topbar } from "@/components/topbar";
 import { ViewerProvider } from "@/components/viewer";
@@ -62,8 +62,18 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function RootLayout() {
   const { sidebar, viewerState } = Route.useLoaderData();
+  // The landing page brings its own header and footer; everything else lives in the app shell.
+  const landing = useRouterState({ select: (s) => s.location.pathname === "/" });
   return (
     <ViewerProvider key={viewerState.viewer?.id ?? "signed-out"} state={viewerState}>
+      {landing ? <Outlet /> : <AppShell sidebar={sidebar} />}
+    </ViewerProvider>
+  );
+}
+
+function AppShell({ sidebar }: { sidebar: SidebarData }) {
+  return (
+    <>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
@@ -79,6 +89,6 @@ function RootLayout() {
         </main>
         <SiteFooter />
       </div>
-    </ViewerProvider>
+    </>
   );
 }

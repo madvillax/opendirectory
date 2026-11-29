@@ -11,7 +11,7 @@ export function NotFoundPage() {
       <div className="mt-6">
         <SearchBox />
       </div>
-      <Link href="/" className="prose-link mt-6 inline-block">
+      <Link href="/discover" className="prose-link mt-6 inline-block">
         Go to the home page
       </Link>
     </Container>
@@ -28,7 +28,7 @@ export function ErrorPage({ error, reset }: ErrorComponentProps) {
         <button type="button" onClick={reset} className="rounded-full bg-ink px-5 py-2 text-paper hover:opacity-85">
           Try again
         </button>
-        <Link href="/" className="prose-link self-center">
+        <Link href="/discover" className="prose-link self-center">
           Go to the home page
         </Link>
       </div>

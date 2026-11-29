@@ -74,7 +74,7 @@ function MyAppsPage() {
             <Empty title="No favourites yet">
               Tap the <Heart size={15} className="inline align-[-2px] text-pink" fill="currentColor" aria-label="heart" /> on any app
               to save it here.{" "}
-              <Link href="/" className="prose-link">
+              <Link href="/discover" className="prose-link">
                 Discover apps
               </Link>
             </Empty>

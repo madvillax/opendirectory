@@ -1,127 +1,134 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-import { AppTile, Masonry } from "@/components/app-card";
 import { AppIcon } from "@/components/app-icon";
+import { LandingMenu, LandingSidebar } from "@/components/landing/landing-menu";
+import { MascotFooter } from "@/components/landing/mascot-footer";
+import { Pipeline } from "@/components/landing/pipeline";
 import { Link } from "@/components/link";
-import { CategoryTabs, FilterPanel, TitleRow } from "@/components/filter-menu";
-import { Container } from "@/components/page-header";
-import { SearchBox } from "@/components/search-box";
-import { CATEGORY_SHORT } from "@/lib/hot";
-import { PLATFORM_LABELS, type Platform } from "@/lib/types";
-import { fetchHome } from "@/server/catalog";
+import { LogoMark } from "@/components/logo";
+import { seo } from "@/lib/seo";
+import { fetchLanding } from "@/server/catalog";
 
 export const Route = createFileRoute("/")({
-  loader: () => fetchHome(),
-  component: HomePage,
+  loader: () => fetchLanding(),
+  head: () => ({
+    meta: seo({
+      description:
+        "opendirectory finds open-source apps on GitHub, checks each one with AI and an editor, and lists only the ones that are free, maintained and installable.",
+    }),
+  }),
+  component: LandingPage,
 });
 
-type HomeData = Awaited<ReturnType<typeof fetchHome>>;
-type Alternatives = HomeData["swaps"];
-type Collection = NonNullable<HomeData["collection"]>;
+const STEPS = [
+  { title: "Found on GitHub", body: "A discovery agent watches GitHub for new projects people can actually install." },
+  {
+    title: "Checked by AI",
+    body: "Each one is checked for an open licence, recent releases and a real way to install it. An editor signs off.",
+  },
+  { title: "Listed on opendirectory", body: "What passes gets a page, a health score from 0 to 100 and install steps." },
+];
 
-/** A text-light card inside the feed, for people leaving paid software. */
-function SwapCard({ swaps }: { swaps: Alternatives }) {
+function TryButton({ size = "md" }: { size?: "sm" | "md" }) {
   return (
-    <section aria-label="Replace paid apps" className="rounded-2xl bg-surface p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[1rem] text-muted">Replace paid apps</h2>
-        <Link href="/alternatives" className="rounded-full bg-paper px-3 py-1 text-[0.85rem] text-muted hover:text-ink">
-          View all
-        </Link>
-      </div>
-      <ul className="mt-4 space-y-3.5">
-        {swaps.map((s) => (
-          <li key={s.slug}>
-            <Link href={`/alternatives/${s.slug}`} className="group flex items-center gap-3">
-              <AppIcon name={s.apps[0].name} slug={s.apps[0].slug} iconOwner={s.apps[0].iconOwner} size={40} />
-              <span className="min-w-0">
-                <span className="struck block truncate text-[0.92rem]">{s.name}</span>
-                <span className="block truncate text-[1rem] group-hover:underline group-hover:underline-offset-2">
-                  {s.apps
-                    .slice(0, 2)
-                    .map((a) => a.name)
-                    .join(", ")}
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Link href="/alternatives" className="mt-5 block border-t border-line pt-3 text-[0.92rem] text-muted hover:text-ink">
-        See all alternatives
-      </Link>
-    </section>
-  );
-}
-
-/** An editorial card inside the feed, pointing at a collection. */
-function CollectionCard({ collection }: { collection: Collection }) {
-  return (
-    <Link href={`/collections/${collection.slug}`} className="group block rounded-2xl border border-line p-5 hover:bg-hover">
-      <span className="rounded-full bg-surface px-2.5 py-1 text-[0.8rem] text-muted">Collection</span>
-      <h2 className="font-display mt-5 text-[1.45rem] leading-snug">{collection.title}</h2>
-      <p className="mt-2 text-[0.9rem] text-muted">{collection.description}</p>
-      <div className="mt-5 flex -space-x-1.5">
-        {collection.resolved.slice(0, 6).map((a) => (
-          <span key={a.slug} className="rounded-[23%] ring-2 ring-paper">
-            <AppIcon name={a.name} slug={a.slug} iconOwner={a.iconOwner} size={32} />
-          </span>
-        ))}
-      </div>
+    <Link
+      href="/discover"
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-ink text-canvas transition-transform hover:scale-[1.03] active:scale-[0.98] ${
+        size === "sm" ? "h-9 px-4 text-[0.92rem]" : "h-12 px-6 text-[1.05rem]"
+      }`}
+    >
+      Try opendirectory
     </Link>
   );
 }
 
-function HomePage() {
-  const { feed, swaps, collection, hot, appCount } = Route.useLoaderData();
-
-  const items: ReactNode[] = feed.map((a) => <AppTile key={a.slug} app={a} />);
-  items.splice(3, 0, <SwapCard key="swaps" swaps={swaps} />);
-  if (collection) items.splice(9, 0, <CollectionCard key="collection" collection={collection} />);
+function LandingPage() {
+  const { pipeline, appCount, swaps, stickers } = Route.useLoaderData();
 
   return (
-    <Container wide className="pt-6 lg:pt-[26px]">
-      <TitleRow title="Discover" subtitle="The best open-source apps on the internet." />
-      <div className="mt-4 lg:hidden">
-        <SearchBox placeholder="Search apps" />
-      </div>
-
-      <div className="mt-6 flex items-center gap-3">
-        <CategoryTabs
-          all={{ href: "/", label: "All", active: true }}
-          tabs={hot.map((c) => ({ href: `/categories/${c.slug}`, label: CATEGORY_SHORT[c.slug] ?? c.name }))}
-        />
-        <FilterPanel
-          groups={[
-            {
-              title: "Platform",
-              options: (["macos", "windows", "linux", "android", "ios", "web"] as Platform[]).map((p) => ({
-                href: `/apps?platform=${p}`,
-                label: PLATFORM_LABELS[p],
-              })),
-            },
-            {
-              title: "Sort by",
-              options: [
-                { href: "/", label: "Featured", active: true },
-                { href: "/apps?sort=health", label: "Healthiest" },
-                { href: "/apps?sort=stars", label: "Most popular" },
-                { href: "/apps?sort=new", label: "Recently added" },
-              ],
-            },
-          ]}
-        />
-      </div>
-
-      <div className="mt-5">
-        <Masonry>{items}</Masonry>
-      </div>
-
-      <div className="mt-8 flex justify-center">
-        <Link href="/apps" className="rounded-full border border-line px-5 py-2 text-[0.95rem] hover:bg-hover">
-          Browse all {appCount} apps
+    <div className="min-h-dvh overflow-x-clip lg:pl-[200px]">
+      <LandingSidebar />
+      <header className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-5 sm:h-20 sm:px-10">
+        <LandingMenu />
+        <Link href="/" aria-label="opendirectory" className="flex items-center gap-2.5 lg:hidden">
+          <LogoMark size={34} />
+          <span className="text-[1.05rem] tracking-[-0.01em]">opendirectory</span>
         </Link>
-      </div>
-    </Container>
+        <div className="ml-auto">
+          <TryButton size="sm" />
+        </div>
+      </header>
+
+      <main id="main">
+        <section className="mx-auto max-w-[1200px] px-5 pt-12 sm:px-10 sm:pt-16">
+          <h1 className="od-hero-title font-display text-balance md:whitespace-nowrap">Open-source apps, checked for you.</h1>
+          <div className="mt-8 flex flex-col gap-8 sm:mt-10 md:flex-row md:items-end md:justify-between">
+            <p className="max-w-[46ch] text-[1.12rem] leading-relaxed text-muted">
+              {appCount} free apps for Mac, Windows, Linux and Android. Every one is open source, maintained and ready to
+              install.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <TryButton />
+              <Link href="/about" className="whitespace-nowrap text-[1rem] text-muted underline-offset-4 hover:text-ink hover:underline">
+                How we choose apps
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-16 sm:mt-20">
+            <Pipeline apps={pipeline} appCount={appCount} />
+            <ol className="mt-6 grid gap-6 md:mt-4 md:grid-cols-[28%_1fr_30%] md:gap-[4%]">
+              {STEPS.map((s) => (
+                <li key={s.title}>
+                  <h2 className="text-[1.02rem]">{s.title}</h2>
+                  <p className="mt-1.5 max-w-[36ch] text-[0.93rem] text-muted">{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {swaps.length > 0 && (
+          <section className="mx-auto mt-32 grid max-w-[1200px] gap-10 px-5 sm:mt-40 sm:px-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div>
+              <h2 className="font-display text-[clamp(2rem,4vw,3rem)] leading-[1.05] tracking-[-0.035em]">
+                Stop paying for software you can replace.
+              </h2>
+              <p className="mt-4 max-w-[38ch] text-muted">
+                Tell us what you use today and we&apos;ll show you the open-source apps that do the same job.
+              </p>
+              <Link href="/alternatives" className="prose-link mt-5 inline-block">
+                See all alternatives
+              </Link>
+            </div>
+            <ul className="divide-y divide-line border-y border-line">
+              {swaps.map((s) => (
+                <li key={s.slug}>
+                  <Link
+                    href={`/alternatives/${s.slug}`}
+                    className="group flex items-center gap-4 py-4 sm:gap-6 sm:py-5"
+                  >
+                    <span className="struck w-[38%] shrink-0 truncate text-[1.05rem] sm:text-[1.15rem]">{s.name}</span>
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="flex shrink-0 -space-x-2">
+                        {s.apps.map((a) => (
+                          <span key={a.slug} className="rounded-[23%] ring-2 ring-canvas">
+                            <AppIcon name={a.name} slug={a.slug} iconOwner={a.iconOwner} size={34} />
+                          </span>
+                        ))}
+                      </span>
+                      <span className="truncate text-[1.02rem] group-hover:underline group-hover:underline-offset-4">
+                        {s.apps.map((a) => a.name).join(", ")}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </main>
+
+      <MascotFooter stickers={stickers} />
+    </div>
   );
 }

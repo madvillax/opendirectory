@@ -28,7 +28,7 @@ export interface SidebarData {
 }
 
 const BROWSE = [
-  { href: "/", label: "Discover" },
+  { href: "/discover", label: "Discover" },
   { href: "/apps", label: "All apps" },
   { href: "/collections", label: "Collections" },
   { href: "/alternatives", label: "Alternatives" },
@@ -57,7 +57,7 @@ function Item({ href, label, active, badge }: { href: string; label: string; act
 }
 
 function SidebarContent({ pathname, data }: { pathname: string; data: SidebarData }) {
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const hot = data.categories.slice(0, HOT_SHOWN);
   const rest = data.categories.slice(HOT_SHOWN);
   const [showAll, setShowAll] = useState(false);
@@ -67,7 +67,7 @@ function SidebarContent({ pathname, data }: { pathname: string; data: SidebarDat
   return (
     <div className="flex h-full flex-col px-6">
       <div className="flex h-[76px] shrink-0 items-center justify-between">
-        <Link href="/" aria-label="opendirectory home" className="flex items-center gap-2.5 rounded-md">
+        <Link href="/discover" aria-label="opendirectory home" className="flex items-center gap-2.5 rounded-md">
           <LogoMark size={50} />
           <span className="text-[1.08rem]">opendirectory</span>
         </Link>
