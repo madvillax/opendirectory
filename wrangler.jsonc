@@ -16,5 +16,15 @@
   },
   "observability": {
     "enabled": true
+  },
+  // Worker Previews (`wrangler preview`, run by Workers Builds on PR branches).
+  // Previews don't inherit the vars above, and their secrets are separate:
+  // set them with `wrangler preview secret put <NAME>`. SITE_URL only sets
+  // Better Auth's base URL, so Google sign-in won't work on preview hosts.
+  "previews": {
+    "vars": {
+      "SITE_URL": "https://opendirectory.superplexer.com",
+      "ADMIN_EMAILS": "mohits08160@gmail.com"
+    }
   }
 }
