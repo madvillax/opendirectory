@@ -4,6 +4,41 @@
  */
 export const SITE_NAME = "opendirectory";
 
+/**
+ * Public origin for share previews. Crawlers need absolute URLs for og:image
+ * and og:video, and head() also runs in the browser where SITE_URL (a Worker
+ * var) isn't readable, so this mirrors wrangler.jsonc's SITE_URL.
+ */
+export const SITE_ORIGIN = "https://opendirectory.superplexer.com";
+
+const OG_IMAGE = `${SITE_ORIGIN}/og/opendirectory-og.png`;
+const OG_VIDEO = `${SITE_ORIGIN}/og/opendirectory-launch.mp4`;
+const OG_ALT = "opendirectory: open-source apps, checked for you.";
+
+/**
+ * Default share card: a 1200×630 image plus the 26-second launch film.
+ * Platforms that play og:video (Facebook, LinkedIn, Discord, iMessage) show
+ * the film; the rest (X, Slack) fall back to the image.
+ */
+export function shareMedia() {
+  return [
+    { property: "og:image", content: OG_IMAGE },
+    { property: "og:image:secure_url", content: OG_IMAGE },
+    { property: "og:image:type", content: "image/png" },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: OG_ALT },
+    { property: "og:video", content: OG_VIDEO },
+    { property: "og:video:secure_url", content: OG_VIDEO },
+    { property: "og:video:type", content: "video/mp4" },
+    { property: "og:video:width", content: "1280" },
+    { property: "og:video:height", content: "720" },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:image", content: OG_IMAGE },
+    { name: "twitter:image:alt", content: OG_ALT },
+  ];
+}
+
 export function seo({ title, description, noindex }: { title?: string; description?: string; noindex?: boolean }) {
   const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
   return [
