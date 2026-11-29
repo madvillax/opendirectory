@@ -27,6 +27,7 @@ import { Route as AppsSlugRouteImport } from './routes/apps/$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories/$slug'
 import { Route as CollectionsIndexRouteImport } from './routes/collections/index'
 import { Route as CollectionsSlugRouteImport } from './routes/collections/$slug'
+import { Route as EmbedLaunchRouteImport } from './routes/embed/launch'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiV1TaxonomyRouteImport } from './routes/api/v1/taxonomy'
 import { Route as ApiV1AppsIndexRouteImport } from './routes/api/v1/apps/index'
@@ -122,6 +123,11 @@ const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
   path: '/collections/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmbedLaunchRoute = EmbedLaunchRouteImport.update({
+  id: '/embed/launch',
+  path: '/embed/launch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/apps/$slug': typeof AppsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/collections/$slug': typeof CollectionsSlugRoute
+  '/embed/launch': typeof EmbedLaunchRoute
   '/admin/': typeof AdminIndexRoute
   '/alternatives/': typeof AlternativesIndexRoute
   '/apps/': typeof AppsIndexRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/apps/$slug': typeof AppsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/collections/$slug': typeof CollectionsSlugRoute
+  '/embed/launch': typeof EmbedLaunchRoute
   '/admin': typeof AdminIndexRoute
   '/alternatives': typeof AlternativesIndexRoute
   '/apps': typeof AppsIndexRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/apps/$slug': typeof AppsSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/collections/$slug': typeof CollectionsSlugRoute
+  '/embed/launch': typeof EmbedLaunchRoute
   '/admin/': typeof AdminIndexRoute
   '/alternatives/': typeof AlternativesIndexRoute
   '/apps/': typeof AppsIndexRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/apps/$slug'
     | '/categories/$slug'
     | '/collections/$slug'
+    | '/embed/launch'
     | '/admin/'
     | '/alternatives/'
     | '/apps/'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/apps/$slug'
     | '/categories/$slug'
     | '/collections/$slug'
+    | '/embed/launch'
     | '/admin'
     | '/alternatives'
     | '/apps'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/apps/$slug'
     | '/categories/$slug'
     | '/collections/$slug'
+    | '/embed/launch'
     | '/admin/'
     | '/alternatives/'
     | '/apps/'
@@ -306,6 +318,7 @@ export interface RootRouteChildren {
   AppsSlugRoute: typeof AppsSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
+  EmbedLaunchRoute: typeof EmbedLaunchRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AlternativesIndexRoute: typeof AlternativesIndexRoute
   AppsIndexRoute: typeof AppsIndexRoute
@@ -444,6 +457,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/embed/launch': {
+      id: '/embed/launch'
+      path: '/embed/launch'
+      fullPath: '/embed/launch'
+      preLoaderRoute: typeof EmbedLaunchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -490,6 +510,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppsSlugRoute: AppsSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,
+  EmbedLaunchRoute: EmbedLaunchRoute,
   AdminIndexRoute: AdminIndexRoute,
   AlternativesIndexRoute: AlternativesIndexRoute,
   AppsIndexRoute: AppsIndexRoute,

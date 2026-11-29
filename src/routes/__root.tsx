@@ -63,11 +63,14 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function RootLayout() {
   const { sidebar, viewerState } = Route.useLoaderData();
-  // The landing page brings its own header and footer; everything else lives in the app shell.
-  const landing = useRouterState({ select: (s) => s.location.pathname === "/" });
+  // The landing page brings its own header and footer, and /embed pages are
+  // bare players for iframes; everything else lives in the app shell.
+  const bare = useRouterState({
+    select: (s) => s.location.pathname === "/" || s.location.pathname.startsWith("/embed/"),
+  });
   return (
     <ViewerProvider key={viewerState.viewer?.id ?? "signed-out"} state={viewerState}>
-      {landing ? <Outlet /> : <AppShell sidebar={sidebar} />}
+      {bare ? <Outlet /> : <AppShell sidebar={sidebar} />}
     </ViewerProvider>
   );
 }
