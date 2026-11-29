@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { Topbar } from "@/components/topbar";
 import { ViewerProvider } from "@/components/viewer";
 import { PREFS_SCRIPT } from "@/lib/prefs";
-import { SITE_NAME, seo } from "@/lib/seo";
+import { SITE_NAME, seo, shareMedia } from "@/lib/seo";
 import { fetchSidebar } from "@/server/catalog";
 import { fetchViewerState } from "@/server/me";
 import appCss from "@/styles/app.css?url";
@@ -28,6 +28,7 @@ export const Route = createRootRoute({
       { name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#000000" },
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:type", content: "website" },
+      ...shareMedia(),
       ...seo({
         description:
           "A curated catalog of open-source apps for Mac, Windows, Linux and Android, with health scores, alternatives to proprietary software and AI-powered discovery.",
