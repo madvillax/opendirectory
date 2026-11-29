@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppIcon } from "@/components/app-icon";
 import { LandingMenu, LandingSidebar } from "@/components/landing/landing-menu";
 import { MascotFooter } from "@/components/landing/mascot-footer";
+import { SwapSlider } from "@/components/landing/swap-slider";
 import { Train } from "@/components/landing/train";
 import { Link } from "@/components/link";
 import { LogoMark } from "@/components/logo";
@@ -37,7 +37,7 @@ function LandingPage() {
 
   return (
     <div className="min-h-dvh overflow-x-clip lg:pl-[200px]">
-      <LandingSidebar appCount={appCount} />
+      <LandingSidebar appCount={appCount} apps={pipeline} />
       <header className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-5 sm:h-20 sm:px-10">
         <LandingMenu />
         <Link href="/" aria-label="opendirectory" className="flex items-center gap-2.5 lg:hidden">
@@ -66,47 +66,13 @@ function LandingPage() {
           </div>
 
           <div className="mt-6 sm:mt-4">
-            <Train apps={pipeline} />
+            <Train apps={pipeline} appCount={appCount} />
           </div>
         </section>
 
         {swaps.length > 0 && (
-          <section className="mx-auto mt-32 grid max-w-[1200px] gap-10 px-5 sm:mt-40 sm:px-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <div>
-              <h2 className="font-display text-[clamp(2rem,4vw,3rem)] leading-[1.05] tracking-[-0.035em]">
-                Stop paying for software you can replace.
-              </h2>
-              <p className="mt-4 max-w-[38ch] text-muted">
-                Tell us what you use today and we&apos;ll show you the open-source apps that do the same job.
-              </p>
-              <Link href="/alternatives" className="prose-link mt-5 inline-block">
-                See all alternatives
-              </Link>
-            </div>
-            <ul className="divide-y divide-line border-y border-line">
-              {swaps.map((s) => (
-                <li key={s.slug}>
-                  <Link
-                    href={`/alternatives/${s.slug}`}
-                    className="group flex items-center gap-4 py-4 sm:gap-6 sm:py-5"
-                  >
-                    <span className="struck w-[38%] shrink-0 truncate text-[1.05rem] sm:text-[1.15rem]">{s.name}</span>
-                    <span className="flex min-w-0 items-center gap-3">
-                      <span className="flex shrink-0 -space-x-2">
-                        {s.apps.map((a) => (
-                          <span key={a.slug} className="rounded-[23%] ring-2 ring-canvas">
-                            <AppIcon name={a.name} slug={a.slug} iconOwner={a.iconOwner} size={34} />
-                          </span>
-                        ))}
-                      </span>
-                      <span className="truncate text-[1.02rem] group-hover:underline group-hover:underline-offset-4">
-                        {s.apps.map((a) => a.name).join(", ")}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <section className="mx-auto mt-32 max-w-[1200px] px-5 sm:mt-40 sm:px-10">
+            <SwapSlider swaps={swaps} />
           </section>
         )}
       </main>

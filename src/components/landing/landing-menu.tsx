@@ -1,50 +1,39 @@
-import { useNavigate } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import { Link } from "../link";
-import { BlueFolder } from "./blue-folder";
+import { FolderButton, type FolderApp } from "./blue-folder";
 import { LogoMark } from "../logo";
 import { ThemeToggle } from "../preferences";
 
-/** The landing page's navigation. The numbers are keyboard shortcuts. */
+/**
+ * The landing page's navigation. Each link owns one of the tertiary pastels:
+ * a small dot at rest, the whole row on hover. Class names are written out in
+ * full so Tailwind sees them.
+ */
 const LINKS = [
-  { href: "/apps", label: "Apps" },
-  { href: "/about", label: "How we choose" },
-  { href: "/submit", label: "Submit" },
+  { href: "/apps", label: "Apps", dot: "bg-tint-pink", hover: "hover:bg-tint-pink" },
+  { href: "/about", label: "How we choose", dot: "bg-tint-yellow", hover: "hover:bg-tint-yellow" },
+  { href: "/submit", label: "Submit", dot: "bg-tint-green", hover: "hover:bg-tint-green" },
 ];
-
-/** Pressing 1, 2 or 3 (while not typing) opens the matching link. */
-function useNumberShortcuts() {
-  const navigate = useNavigate();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      const t = e.target as HTMLElement | null;
-      if (t?.closest("input, textarea, select, [contenteditable='true']")) return;
-      const link = LINKS[Number(e.key) - 1];
-      if (link) navigate({ to: link.href });
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [navigate]);
-}
 
 function NavList({ onPick, size = "sm" }: { onPick?: () => void; size?: "sm" | "lg" }) {
   return (
-    <ul className={size === "lg" ? "space-y-1" : "space-y-0.5"}>
-      {LINKS.map((l, i) => (
+    <ul className="space-y-1">
+      {LINKS.map((l) => (
         <li key={l.href}>
           <Link
             href={l.href}
             onClick={onPick}
-            aria-keyshortcuts={String(i + 1)}
-            className={`group flex items-baseline gap-2.5 whitespace-nowrap rounded-lg py-1.5 transition-colors ${
-              size === "lg" ? "px-3 text-[1.5rem] tracking-[-0.02em] hover:bg-hover" : "text-[1rem] text-muted hover:text-ink"
+            className={`group flex items-center gap-3 whitespace-nowrap rounded-xl transition-colors hover:text-on-tint ${l.hover} ${
+              size === "lg" ? "px-3 py-2 text-[1.5rem] tracking-[-0.02em]" : "-mx-2.5 px-2.5 py-2 text-[1rem] text-muted"
             }`}
           >
-            <span aria-hidden="true" className={`font-mono text-faint group-hover:text-muted ${size === "lg" ? "text-[1rem]" : "text-[0.85rem]"}`}>
-              [{i + 1}]
-            </span>
+            <span
+              aria-hidden="true"
+              className={`shrink-0 rounded-full ring-1 ring-ink/15 transition-transform group-hover:scale-125 group-hover:ring-on-tint/30 ${l.dot} ${
+                size === "lg" ? "size-3" : "size-2.5"
+              }`}
+            />
             {l.label}
           </Link>
         </li>
@@ -54,31 +43,46 @@ function NavList({ onPick, size = "sm" }: { onPick?: () => void; size?: "sm" | "
 }
 
 /** Wide screens: a slim column fixed to the left edge, like a book's spine. */
-export function LandingSidebar({ appCount }: { appCount: number }) {
-  useNumberShortcuts();
+export function LandingSidebar({ appCount, apps }: { appCount: number; apps: FolderApp[] }) {
+  // Lifted above the hero's ribbon while the folder is open, so its panel isn't covered.
+  const [folderOpen, setFolderOpen] = useState(false);
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[200px] flex-col border-r border-line bg-canvas px-6 pb-6 pt-7 lg:flex">
-      <Link href="/" aria-label="opendirectory home" className="w-fit">
-        <LogoMark size={38} />
+    <aside
+      className={`fixed inset-y-0 left-0 hidden w-[200px] flex-col border-r border-line bg-canvas px-6 pb-5 pt-7 lg:flex ${
+        folderOpen ? "z-40" : "z-30"
+      }`}
+    >
+      <Link href="/" aria-label="opendirectory home" className="flex w-fit items-center gap-2.5">
+        <LogoMark size={34} />
+        <span className="text-[1rem] tracking-[-0.01em]">opendirectory</span>
       </Link>
+
       <nav aria-label="Main" className="mt-10">
         <NavList />
       </nav>
-      {/* Where the hero's ribbon delivers apps. */}
+
+      {/* Where the hero's ribbon delivers apps. Click to look inside. */}
       <div className="mt-auto">
-        <BlueFolder width={62} />
-        <p className="mt-2 text-[0.92rem]">opendirectory</p>
-        <p className="text-[0.85rem] text-muted">{appCount} apps</p>
+        <FolderButton apps={apps} appCount={appCount} onOpenChange={setFolderOpen}>
+          <span className="mt-3 block text-[1.05rem] leading-tight group-hover:underline group-hover:underline-offset-4">
+            {appCount} apps
+          </span>
+          <span className="mt-0.5 block text-[0.85rem] leading-snug text-muted">Checked and ready to install</span>
+        </FolderButton>
       </div>
-      <div className="mt-6 -ml-2.5">
-        <ThemeToggle />
+
+      <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
+        <span className="text-[0.85rem] text-muted">Theme</span>
+        <div className="-mr-2">
+          <ThemeToggle />
+        </div>
       </div>
     </aside>
   );
 }
 
 /**
- * Narrow screens: the same links in a drawer that slides in from the right.
+ * Narrow screens: the same links in a drawer that slides in from the left.
  * A native <dialog>, so Esc closes it and focus stays inside while it's open.
  */
 export function LandingMenu() {

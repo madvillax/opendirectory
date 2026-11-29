@@ -39,6 +39,12 @@
   --green-soft: #ebf8f0;
   --red: #e5484d; /* struck paid apps, at risk */
   --pink: #ff2d78; /* a hearted (favourite) app */
+  /* Tertiary: soft pastels for playful surfaces (stickers, highlights). Always
+     paired with --on-tint text, which stays dark in both themes. */
+  --tint-pink: #ffb0d4;
+  --tint-yellow: #ffe46b;
+  --tint-green: #b9f2a1;
+  --on-tint: #111111;
   --red-soft: #fff0ef;
   --good: #18a058;
   --ok: #b26a00;
@@ -72,6 +78,9 @@
     --red: #ff6961;
     --red-soft: #1f0c0b;
     --pink: #ff4f8f;
+    --tint-pink: #ff9ac8;
+    --tint-yellow: #ffdc4a;
+    --tint-green: #a8ec8c;
     --good: #30d158;
     --ok: #ffb340;
     --bad: #ff6961;
@@ -101,6 +110,9 @@
   --red: #ff6961;
   --red-soft: #1f0c0b;
   --pink: #ff4f8f;
+  --tint-pink: #ff9ac8;
+  --tint-yellow: #ffdc4a;
+  --tint-green: #a8ec8c;
   --good: #30d158;
   --ok: #ffb340;
   --bad: #ff6961;
@@ -127,6 +139,10 @@
   --color-green-soft: var(--green-soft);
   --color-red: var(--red);
   --color-pink: var(--pink);
+  --color-tint-pink: var(--tint-pink);
+  --color-tint-yellow: var(--tint-yellow);
+  --color-tint-green: var(--tint-green);
+  --color-on-tint: var(--on-tint);
   --color-red-soft: var(--red-soft);
   --color-good: var(--good);
   --color-ok: var(--ok);
@@ -406,6 +422,60 @@ body {
   stroke-linecap: round;
 }
 
+/* The mascot running on the reviewer: legs and arms swing in opposite pairs,
+   the body bobs twice per stride. A steady pace, all the time. */
+.od-runner {
+  --stride: 0.2s;
+}
+.od-runner-limb {
+  animation: od-swing var(--stride) ease-in-out infinite alternate;
+}
+.od-runner-b {
+  animation-delay: calc(var(--stride) * -1);
+}
+.od-runner-bob {
+  animation: od-bob calc(var(--stride) / 2) ease-in-out infinite alternate;
+}
+.od-runner-speed {
+  animation: od-speed calc(var(--stride) * 2) linear infinite;
+}
+@keyframes od-swing {
+  from {
+    transform: rotate(38deg);
+  }
+  to {
+    transform: rotate(-38deg);
+  }
+}
+@keyframes od-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-12px);
+  }
+}
+@keyframes od-speed {
+  0% {
+    opacity: 0.15;
+    transform: translateX(10px);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.15;
+    transform: translateX(-14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-runner-limb,
+  .od-runner-bob,
+  .od-runner-speed {
+    animation: none;
+  }
+}
+
 /* The blue folder: its front flap dips open as an app drops in. */
 .od-folder-flap {
   transform-box: fill-box;
@@ -435,12 +505,72 @@ body {
     transform: translateY(2px);
   }
 }
+/* Opened by a click: the flap swings down and the papers lift. */
+.od-folder-flap,
+.od-folder-papers {
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.od-folder-papers {
+  transform-box: fill-box;
+}
+.od-folder[data-open] .od-folder-flap {
+  transform: scaleY(0.7) skewX(-10deg);
+}
+.od-folder[data-open] .od-folder-papers {
+  transform: translateY(-5px);
+}
+.od-folder-button:hover .od-folder:not([data-open]) .od-folder-flap {
+  transform: scaleY(0.92) skewX(-3deg);
+}
+.od-folder-panel {
+  animation: od-pop 0.22s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+@keyframes od-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(6px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .od-bars rect,
   .od-folder-open .od-folder-flap,
-  .od-folder-open svg {
+  .od-folder-open svg,
+  .od-folder-panel {
     animation: none;
   }
+  .od-folder-flap,
+  .od-folder-papers {
+    transition: none;
+  }
+}
+
+/* ── Landing: swap slider ────────────────────────────────────────────────────
+   About two and a third cards in view, so the next one always peeks in. */
+.od-slide {
+  width: 84%;
+}
+@media (min-width: 640px) {
+  .od-slide {
+    width: 62%;
+  }
+}
+@media (min-width: 1024px) {
+  .od-slide {
+    width: calc((100% - 48px) / 2.35);
+  }
+}
+.od-slider:focus-visible {
+  outline-offset: 6px;
+}
+/* The paid app's name, big and struck out: the thing you stop paying for. */
+.od-slide-name {
+  font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-decoration: line-through;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 3px;
 }
 
 /* ── Landing: mascot footer ───────────────────────────────────────────────── */

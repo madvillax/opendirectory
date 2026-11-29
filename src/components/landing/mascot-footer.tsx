@@ -166,6 +166,9 @@ const LINKS = [
   { href: "/submit", label: "Submit an app" },
 ];
 
+// The tertiary pastels, in turn, so neighbouring stickers never match.
+const STICKER_TINTS = ["bg-tint-pink", "bg-tint-yellow", "bg-tint-green"];
+
 // Hand-placed down both sides on wide screens, like stickers on a laptop lid,
 // clear of the headline in the middle.
 const STICKER_SPOTS = [
@@ -194,7 +197,7 @@ export function MascotFooter({ stickers }: { stickers: { slug: string; name: str
               >
                 <Link
                   href={`/categories/${c.slug}`}
-                  className="block whitespace-nowrap rounded-full border-[1.5px] border-ink bg-canvas px-4 py-1.5 text-[0.95rem] transition-colors hover:bg-ink hover:text-canvas"
+                  className={`block whitespace-nowrap rounded-full border-[1.5px] border-ink px-4 py-1.5 text-[0.95rem] text-on-tint transition-colors hover:bg-ink hover:text-canvas ${STICKER_TINTS[i % STICKER_TINTS.length]}`}
                 >
                   {c.name}
                 </Link>

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { BlueFolder, FOLDER_DROP_EVENT } from "./blue-folder";
+import { FOLDER_DROP_EVENT, FolderButton } from "./blue-folder";
+import { Runner, StickerFilter } from "./runner";
 
 /**
  * The landing-page hero: a trail of open-source repo logos rolls in from
@@ -35,6 +36,8 @@ const V_IN = 50; // px per second on the incoming trail
 const V_OUT = 66; // px per second on the ribbon
 const START = 40; // start part-way through so the tracks are already busy
 const VERDICT_FOR = 1.4; // seconds the reviewer's verdict stays up
+const RUNNER_SCALE = 0.27; // the mascot, from its 256-unit drawing to about 70px tall
+const RUNNER_LIFT = 12; // px between the pill's top and the mascot's shoes, so it reads as running, not standing
 
 type Car = { n: number; kind: "app"; app: TrainApp } | { n: number; kind: "reject"; reason: string };
 
@@ -165,7 +168,7 @@ function useStageSize(stage: React.RefObject<HTMLDivElement | null>) {
 const GITHUB_MARK =
   "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z";
 
-export function Train({ apps }: { apps: TrainApp[] }) {
+export function Train({ apps, appCount }: { apps: TrainApp[]; appCount: number }) {
   const stage = useRef<HTMLDivElement>(null);
   const size = useStageSize(stage);
   const [frame, setFrame] = useState<Frame | null>(null);
@@ -265,7 +268,10 @@ export function Train({ apps }: { apps: TrainApp[] }) {
             });
           } else if (n > dropped) {
             dropped = n;
-            if (!still && attached > 0.5) window.dispatchEvent(new Event(FOLDER_DROP_EVENT));
+            if (!still && attached > 0.5) {
+              const { slug, name, iconOwner } = car.app;
+              window.dispatchEvent(new CustomEvent(FOLDER_DROP_EVENT, { detail: { slug, name, iconOwner } }));
+            }
           }
         }
       }
@@ -304,8 +310,8 @@ export function Train({ apps }: { apps: TrainApp[] }) {
     >
       {/* Phones have no sidebar, so the folder sits at the end of the ribbon. */}
       {L && (
-        <div aria-hidden="true" className="absolute left-0 lg:hidden" style={{ top: L.blob.y - 30 }}>
-          <BlueFolder width={54} />
+        <div className="absolute left-0 z-40 lg:hidden" style={{ top: L.blob.y - 30 }}>
+          <FolderButton apps={apps} appCount={appCount} width={54} placement="top" />
         </div>
       )}
 
@@ -318,6 +324,7 @@ export function Train({ apps }: { apps: TrainApp[] }) {
             <clipPath id={`${ids}-squircle`} clipPathUnits="objectBoundingBox">
               <rect width="1" height="1" rx="0.24" />
             </clipPath>
+            <StickerFilter id={`${ids}-sticker`} />
             {/* Solid while it reaches the folder; fades out at its tip once it lets go. */}
             <linearGradient id={`${ids}-ribbon`} gradientUnits="userSpaceOnUse" x1={frame.end.x} y1="0" x2={frame.end.x + 150} y2="0">
               <stop offset="0" className="od-ribbon-stop" stopOpacity={frame.attached} />
@@ -370,13 +377,20 @@ export function Train({ apps }: { apps: TrainApp[] }) {
             </g>
           ))}
 
-          {/* the AI reviewer */}
+          {/* the AI reviewer: the mascot running on top of the pill, mid-stride above it */}
           <g transform={`translate(${L.blob.x} ${L.blob.y})`}>
-            <g transform={`translate(${-L.blobW / 2 + 4} -44)`}>
-              <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z" transform="translate(6 -4)" className="od-spark" />
-              <text x="18" y="0" dy="0.1em" className="od-train-label-text">
-                AI review
-              </text>
+            {!L.narrow && (
+              <g transform={`translate(${L.blobW / 2 + 12} -34)`}>
+                <path d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z" transform="translate(6 -4)" className="od-spark" />
+                <text x="18" y="0" dy="0.1em" className="od-train-label-text">
+                  AI review
+                </text>
+              </g>
+            )}
+            <g transform={`translate(${-RUNNER_SCALE * 128} ${-26 - RUNNER_LIFT - RUNNER_SCALE * 242}) scale(${RUNNER_SCALE})`}>
+              <g className="od-runner">
+                <Runner filterId={`${ids}-sticker`} />
+              </g>
             </g>
             <rect x={-L.blobW / 2} y="-26" width={L.blobW} height="52" rx="26" className="od-blob" />
             <g className={frame.busy ? "od-bars od-bars-busy" : "od-bars"}>
@@ -395,7 +409,7 @@ export function Train({ apps }: { apps: TrainApp[] }) {
 
           {/* turned-away repos pop out of the top of the reviewer */}
           {frame.puffs.map((p) => (
-            <g key={`p${p.key}`} transform={`translate(${L.blob.x} ${p.y})`} opacity={p.opacity}>
+            <g key={`p${p.key}`} transform={`translate(${L.blob.x + L.blobW / 2 - 14} ${p.y})`} opacity={p.opacity}>
               <circle r="11" className="od-puff" />
               <path d="M-4 -4 L4 4 M4 -4 L-4 4" className="od-puff-x" />
             </g>

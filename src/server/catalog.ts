@@ -125,7 +125,22 @@ export const fetchNew = createServerFn().handler(async () => {
 
 /** Apps that ride through the landing-page pipeline, in order. */
 const PIPELINE = ["signal", "vlc", "bitwarden", "blender", "localsend", "immich", "obs-studio", "zed", "jellyfin", "syncthing", "penpot", "logseq", "neovim", "rustdesk"];
-const LANDING_SWAPS = ["photoshop", "microsoft-office", "notion", "1password", "dropbox"];
+const LANDING_SWAPS = ["notion", "photoshop", "microsoft-office", "1password", "dropbox", "google-photos", "figma"];
+
+/**
+ * An app the landing page puts first for a given paid app, with its own
+ * "Try" button. Shown on the landing card only: it isn't in the catalog, so
+ * it has no app page or health score.
+ */
+const LANDING_FEATURED: Record<string, { slug: string; name: string; tagline: string; iconOwner: string; url: string }> = {
+  notion: {
+    slug: "metakip",
+    name: "Metakip",
+    tagline: "A shared knowledge base for humans and agents.",
+    iconOwner: "Metakip",
+    url: "https://metakip.com",
+  },
+};
 const LANDING_STICKERS = ["browsers", "security", "productivity", "design", "video", "development", "files"];
 
 export const fetchLanding = createServerFn().handler(async () => {
@@ -150,7 +165,19 @@ export const fetchLanding = createServerFn().handler(async () => {
     })),
     swaps: LANDING_SWAPS.map((slug) => alternatives.find((a) => a.slug === slug))
       .filter((a) => a !== undefined)
-      .map((s) => ({ slug: s.slug, name: s.name, apps: s.apps.slice(0, 3).map(pickFace) })),
+      .map((s) => {
+        const featured = LANDING_FEATURED[s.slug] ?? null;
+        const apps = s.apps.map((a) => ({ ...pickFace(a), score: a.health.score as number | null }));
+        if (featured) apps.unshift({ slug: featured.slug, name: featured.name, tagline: featured.tagline, iconOwner: featured.iconOwner, score: null });
+        return {
+          slug: s.slug,
+          name: s.name,
+          useCase: s.useCase,
+          total: apps.length,
+          apps: apps.slice(0, 3),
+          featured: featured ? { name: featured.name, url: featured.url, iconOwner: featured.iconOwner } : null,
+        };
+      }),
     stickers: (stickers.length >= 4 ? stickers : hot.slice(0, 6)).map((c) => ({ slug: c.slug, name: c.name })),
   };
 });
