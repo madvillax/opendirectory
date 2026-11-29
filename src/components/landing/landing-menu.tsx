@@ -8,12 +8,11 @@ import { ThemeToggle } from "../preferences";
 /**
  * The landing page's navigation. Each link owns one of the tertiary pastels:
  * a small dot at rest, the whole row on hover. Class names are written out in
- * full so Tailwind sees them.
+ * full so Tailwind sees them. The current page's row stays filled.
  */
 const LINKS = [
-  { href: "/apps", label: "Apps", dot: "bg-tint-pink", hover: "hover:bg-tint-pink" },
-  { href: "/about", label: "How we choose", dot: "bg-tint-yellow", hover: "hover:bg-tint-yellow" },
-  { href: "/submit", label: "Submit", dot: "bg-tint-green", hover: "hover:bg-tint-green" },
+  // Pre-release: Submit is the only destination. Apps and How we choose come back at launch.
+  { href: "/submit", label: "Submit", dot: "bg-tint-green", hover: "hover:bg-tint-green aria-[current=page]:bg-tint-green" },
 ];
 
 function NavList({ onPick, size = "sm" }: { onPick?: () => void; size?: "sm" | "lg" }) {
@@ -24,7 +23,7 @@ function NavList({ onPick, size = "sm" }: { onPick?: () => void; size?: "sm" | "
           <Link
             href={l.href}
             onClick={onPick}
-            className={`group flex items-center gap-3 whitespace-nowrap rounded-xl transition-colors hover:text-on-tint ${l.hover} ${
+            className={`group flex items-center gap-3 whitespace-nowrap rounded-xl transition-colors hover:text-on-tint aria-[current=page]:text-on-tint ${l.hover} ${
               size === "lg" ? "px-3 py-2 text-[1.5rem] tracking-[-0.02em]" : "-mx-2.5 px-2.5 py-2 text-[1rem] text-muted"
             }`}
           >
@@ -128,11 +127,11 @@ export function LandingMenu() {
             <NavList onPick={close} size="lg" />
           </nav>
           <Link
-            href="/discover"
+            href="/submit"
             onClick={close}
             className="mt-auto flex h-12 items-center justify-center rounded-full bg-ink text-[1.02rem] text-canvas transition-transform active:scale-[0.98]"
           >
-            Try opendirectory
+            Submit your app
           </Link>
         </div>
       </dialog>

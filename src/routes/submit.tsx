@@ -1,57 +1,72 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useActionState, type ReactNode } from "react";
+import { Check, ChevronDown } from "lucide-react";
+import { useActionState, type ReactNode, type SelectHTMLAttributes } from "react";
+import { LandingShell } from "@/components/landing/landing-shell";
 import { Link } from "@/components/link";
-import { Container, PageHeader } from "@/components/page-header";
 import { useViewer } from "@/components/viewer";
 import { CATEGORIES } from "@/data/taxonomy";
 import { PLATFORM_LABELS, PLATFORMS } from "@/lib/types";
 import { seo } from "@/lib/seo";
+import { fetchLanding } from "@/server/catalog";
 import { submitApp, type SubmitState } from "@/server/submit";
 
 export const Route = createFileRoute("/submit")({
+  // The landing frame's sidebar folder and footer stickers come from the same data.
+  loader: () => fetchLanding(),
   head: () => ({
     meta: seo({
-      title: "Submit an app",
-      description: "Submit your open-source application for review and listing on opendirectory.",
+      title: "Submit your app",
+      description: "Submit your open-source app for review. Approved apps are listed when opendirectory opens to the public.",
     }),
   }),
   component: SubmitPage,
 });
 
-const LICENSES = ["MIT", "Apache-2.0", "GPL-3.0", "GPL-2.0", "AGPL-3.0", "LGPL-3.0", "MPL-2.0", "BSD-3-Clause", "BSD-2-Clause", "ISC"];
-
+// Soft filled fields: a grey well at rest, white with a blue ring on focus, red ring when invalid.
 const inputCls =
-  "mt-1.5 w-full rounded-xl border border-line bg-paper px-4 py-2.5 outline-none focus:border-blue aria-[invalid=true]:border-bad";
+  "mt-1.5 h-11 w-full rounded-xl bg-surface px-4 text-[1rem] text-ink outline-none ring-1 ring-inset ring-transparent transition placeholder:text-muted hover:bg-surface-2 focus:bg-paper focus:ring-2 focus:ring-blue aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-bad";
 
 function Field({
   label,
   name,
-  hint,
+  optional,
   error,
   children,
 }: {
   label: string;
   name: string;
-  hint?: string;
+  optional?: boolean;
   error?: string;
   children: ReactNode;
 }) {
   return (
     <div>
-      <label htmlFor={name} className="font-medium">
+      <label htmlFor={name} className="text-[0.95rem] text-ink">
         {label}
+        {optional && <span className="text-muted"> (optional)</span>}
       </label>
-      {hint && (
-        <p id={`${name}-hint`} className="text-sm text-muted">
-          {hint}
-        </p>
-      )}
       {children}
       {error && (
-        <p id={`${name}-error`} className="mt-1 text-sm font-medium text-bad">
+        <p id={`${name}-error`} className="mt-1.5 text-[0.88rem] text-bad">
           {error}
         </p>
       )}
+    </div>
+  );
+}
+
+function Select({ children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative">
+      <select {...props} className={`${inputCls} cursor-pointer appearance-none pr-10`}>
+        {children}
+      </select>
+      <ChevronDown
+        aria-hidden="true"
+        size={16}
+        strokeWidth={1.8}
+        className="pointer-events-none absolute right-4 top-1/2 mt-[3px] -translate-y-1/2 text-muted"
+      />
     </div>
   );
 }
@@ -65,15 +80,18 @@ function SubmitForm() {
 
   if (state.status === "success") {
     return (
-      <div className="rounded-3xl bg-surface p-8 text-ink">
-        <h2 className="font-display text-3xl">Thanks, {state.name} is in the review queue.</h2>
-        <p className="mt-3 max-w-xl">
-          An editor will review it against our quality criteria, usually within a week. We&apos;ll email you when it&apos;s
-          listed or if we have questions.
+      <div className="rounded-3xl bg-tint-green p-8 text-on-tint">
+        <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-on-tint text-tint-green">
+          <Check size={20} strokeWidth={2.4} />
+        </span>
+        <h2 className="mt-5 font-display text-[1.6rem] leading-tight tracking-[-0.02em]">{state.name} is in the review queue.</h2>
+        <p className="mt-2 leading-relaxed">
+          An editor will check it, usually within a week. If it&apos;s approved, it&apos;ll be listed when opendirectory opens
+          to the public, and we&apos;ll email you.
         </p>
         {state.notes.length > 0 && (
-          <div className="mt-5 rounded-2xl bg-white/80 p-4">
-            <p className="font-medium">Our automatic check noticed:</p>
+          <div className="mt-5 rounded-2xl bg-white/70 p-4 text-[0.95rem]">
+            <p>Our automatic check noticed:</p>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               {state.notes.map((n) => (
                 <li key={n}>{n}</li>
@@ -83,7 +101,7 @@ function SubmitForm() {
         )}
         <Link
           href={viewer ? "/me?tab=submissions" : "/"}
-          className="mt-6 inline-block font-medium underline decoration-2 underline-offset-4"
+          className="mt-6 inline-flex h-11 items-center rounded-full bg-on-tint px-5 text-tint-green transition-transform hover:scale-[1.03]"
         >
           {viewer ? "Follow it on My apps" : "Back to opendirectory"}
         </Link>
@@ -101,9 +119,9 @@ function SubmitForm() {
   });
 
   return (
-    <form action={action} className="space-y-6" noValidate>
+    <form action={action} className="space-y-5" noValidate>
       {state.status === "error" && (
-        <p role="alert" className="rounded-2xl border-2 border-bad p-4 font-medium text-bad">
+        <p role="alert" className="rounded-2xl bg-red-soft px-5 py-3.5 text-bad">
           {state.message}
         </p>
       )}
@@ -115,126 +133,96 @@ function SubmitForm() {
         </label>
       </div>
 
-      <fieldset className="space-y-5">
-        <legend className="font-display mb-1 text-2xl">About the app</legend>
+      <Field label="Source code" name="repoUrl" error={errors.repoUrl}>
+        <input
+          id="repoUrl"
+          name="repoUrl"
+          type="url"
+          required
+          placeholder="https://github.com/you/your-app"
+          defaultValue={v("repoUrl")}
+          className={inputCls}
+          {...aria("repoUrl")}
+        />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
         <Field label="App name" name="name" error={errors.name}>
           <input id="name" name="name" required maxLength={60} defaultValue={v("name")} className={inputCls} {...aria("name")} />
         </Field>
-        <Field label="Source code" name="repoUrl" hint="Link to the public repository on GitHub, GitLab, Codeberg or elsewhere." error={errors.repoUrl}>
-          <input
-            id="repoUrl"
-            name="repoUrl"
-            type="url"
-            required
-            placeholder="https://github.com/you/your-app"
-            defaultValue={v("repoUrl")}
-            className={inputCls}
-            {...aria("repoUrl")}
-          />
-        </Field>
-        <Field label="Website (optional)" name="homepageUrl" error={errors.homepageUrl}>
-          <input id="homepageUrl" name="homepageUrl" type="url" defaultValue={v("homepageUrl")} className={inputCls} {...aria("homepageUrl")} />
-        </Field>
-        <Field label="One-line description" name="tagline" hint="What does it do for the person using it? Under 90 characters." error={errors.tagline}>
-          <input id="tagline" name="tagline" required maxLength={90} defaultValue={v("tagline")} className={inputCls} {...aria("tagline")} />
-        </Field>
-        <Field label="Longer description" name="description" hint="Two or three sentences in plain language. Avoid jargon." error={errors.description}>
-          <textarea
-            id="description"
-            name="description"
-            required
-            rows={4}
-            maxLength={1200}
-            defaultValue={v("description")}
-            className={inputCls}
-            {...aria("description")}
-          />
-        </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Category" name="category" error={errors.category}>
-            <select id="category" name="category" defaultValue={v("category") ?? ""} className={inputCls} {...aria("category")}>
-              <option value="" disabled>
-                Choose a category
+        <Field label="Category" name="category" error={errors.category}>
+          <Select id="category" name="category" defaultValue={v("category") ?? ""} {...aria("category")}>
+            <option value="" disabled>
+              Choose one
+            </option>
+            {CATEGORIES.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.name}
               </option>
-              {CATEGORIES.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Licence" name="license" error={errors.license}>
-            <select id="license" name="license" defaultValue={v("license") ?? ""} className={inputCls} {...aria("license")}>
-              <option value="" disabled>
-                Choose a licence
-              </option>
-              {LICENSES.map((l) => (
-                <option key={l} value={l}>
-                  {l}
-                </option>
-              ))}
-              <option value="other">Other (type it below)</option>
-            </select>
-            <input
-              name="licenseOther"
-              aria-label="Other licence (SPDX identifier)"
-              placeholder="SPDX identifier, if other"
-              className={`${inputCls} mt-2`}
-            />
-          </Field>
-        </div>
-        <fieldset aria-describedby={errors.platforms ? "platforms-error" : undefined}>
-          <legend className="font-medium">Platforms it runs on</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {PLATFORMS.map((p) => (
-              <label
-                key={p}
-                className="flex cursor-pointer items-center gap-2 rounded-full border border-line px-4 py-2 has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-paper"
-              >
-                <input type="checkbox" name="platforms" value={p} defaultChecked={prevPlatforms.includes(p)} className="sr-only" />
-                {PLATFORM_LABELS[p]}
-              </label>
             ))}
-          </div>
-          {errors.platforms && (
-            <p id="platforms-error" className="mt-1 text-sm font-medium text-bad">
-              {errors.platforms}
-            </p>
-          )}
-        </fieldset>
-      </fieldset>
-
-      <fieldset className="space-y-5 border-t border-line pt-6">
-        <legend className="font-display mb-1 pt-6 text-2xl">About you</legend>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Your name" name="submitterName" error={errors.submitterName}>
-            <input id="submitterName" name="submitterName" required defaultValue={v("submitterName") ?? viewer?.name} className={inputCls} {...aria("submitterName")} />
-          </Field>
-          <Field label="Email" name="submitterEmail" hint="Only used to tell you about your submission." error={errors.submitterEmail}>
-            <input
-              id="submitterEmail"
-              name="submitterEmail"
-              type="email"
-              required
-              defaultValue={v("submitterEmail") ?? viewer?.email}
-              className={inputCls}
-              {...aria("submitterEmail")}
-            />
-          </Field>
-        </div>
-        <label className="flex items-center gap-3">
-          <input type="checkbox" name="isMaintainer" defaultChecked={values.isMaintainer === true} className="size-5 accent-[#0095ff]" />
-          I maintain or contribute to this project
-        </label>
-        <Field label="Anything else for the editors? (optional)" name="notes">
-          <textarea id="notes" name="notes" rows={3} maxLength={1000} defaultValue={v("notes")} className={inputCls} />
+          </Select>
         </Field>
+      </div>
+      <Field label="What it does" name="tagline" error={errors.tagline}>
+        <input
+          id="tagline"
+          name="tagline"
+          required
+          maxLength={90}
+          placeholder="One line, under 90 characters"
+          defaultValue={v("tagline")}
+          className={inputCls}
+          {...aria("tagline")}
+        />
+      </Field>
+      <fieldset aria-describedby={errors.platforms ? "platforms-error" : undefined}>
+        <legend className="text-[0.95rem] text-ink">Runs on</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {PLATFORMS.map((p) => (
+            <label
+              key={p}
+              className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-surface px-3.5 text-[0.92rem] text-ink transition-colors hover:bg-surface-2 has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue"
+            >
+              <input type="checkbox" name="platforms" value={p} defaultChecked={prevPlatforms.includes(p)} className="peer sr-only" />
+              <Check aria-hidden="true" size={14} strokeWidth={2.4} className="-ml-0.5 hidden peer-checked:block" />
+              {PLATFORM_LABELS[p]}
+            </label>
+          ))}
+        </div>
+        {errors.platforms && (
+          <p id="platforms-error" className="mt-1.5 text-[0.88rem] text-bad">
+            {errors.platforms}
+          </p>
+        )}
       </fieldset>
+      <Field label="Developer or team" name="developerName" optional error={errors.developerName}>
+        <input
+          id="developerName"
+          name="developerName"
+          maxLength={80}
+          placeholder="Who makes the app"
+          defaultValue={v("developerName")}
+          className={inputCls}
+          {...aria("developerName")}
+        />
+      </Field>
+      <Field label="Your email" name="submitterEmail" error={errors.submitterEmail}>
+        <input
+          id="submitterEmail"
+          name="submitterEmail"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="We'll only email you about this app"
+          defaultValue={v("submitterEmail") ?? viewer?.email}
+          className={inputCls}
+          {...aria("submitterEmail")}
+        />
+      </Field>
 
       <button
         type="submit"
         disabled={pending}
-        className="rounded-full bg-ink px-7 py-3.5 text-lg font-medium text-paper transition-opacity hover:opacity-85 disabled:opacity-50"
+        className="!mt-7 inline-flex h-12 w-full items-center justify-center rounded-full bg-ink px-7 text-[1.05rem] text-canvas transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:scale-100 disabled:opacity-50 sm:w-auto"
       >
         {pending ? "Checking and sending…" : "Submit for review"}
       </button>
@@ -243,33 +231,19 @@ function SubmitForm() {
 }
 
 function SubmitPage() {
+  const { pipeline, appCount, stickers } = Route.useLoaderData();
   return (
-    <>
-      <PageHeader
-        title="Submit an app"
-        intro="Built something open source, or found an app that deserves more users? Send it in. An editor reviews every submission."
-      />
-      <Container className="mt-10 grid gap-12 lg:grid-cols-[1fr_300px]">
-        <div className="max-w-2xl">
+    <LandingShell appCount={appCount} apps={pipeline} stickers={stickers} showCta={false}>
+      <section className="mx-auto max-w-[1200px] px-5 pt-8 sm:px-10 sm:pt-12">
+        <div className="max-w-[560px]">
+          <h1 className="font-display text-[clamp(2.2rem,4vw,3.2rem)] leading-[1.04] tracking-[-0.04em]">Submit your app</h1>
+          <p className="mb-9 mt-3 text-[1.05rem] leading-relaxed text-muted">
+            opendirectory opens to the public soon. Send your open-source app in now: an editor reviews every one, and
+            approved apps are listed at launch.
+          </p>
           <SubmitForm />
         </div>
-        <aside className="space-y-4 text-[0.97rem] lg:pt-12">
-          <h2 className="font-display text-xl">What we look for</h2>
-          <ul className="list-disc space-y-2 pl-5">
-            <li>An OSI-approved open-source licence</li>
-            <li>An app people install and use, not a library or framework</li>
-            <li>Active maintenance and a working release</li>
-            <li>Clear install instructions for at least one platform</li>
-          </ul>
-          <p>
-            Read the full{" "}
-            <Link href="/about#criteria" className="prose-link">
-              quality criteria
-            </Link>
-            .
-          </p>
-        </aside>
-      </Container>
-    </>
+      </section>
+    </LandingShell>
   );
 }

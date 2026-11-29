@@ -208,11 +208,14 @@ export function MascotFooter({ stickers }: { stickers: { slug: string; name: str
 
         <div className="relative flex flex-col items-center text-center md:pt-6">
           <h2 className="od-footer-title font-display max-w-[13ch]">Your next favourite app is open source.</h2>
+          <p className="mt-5 max-w-[40ch] text-[1.05rem] leading-relaxed text-muted">
+            Made one? Submit it now and it can be listed when opendirectory opens to everyone.
+          </p>
           <Link
-            href="/discover"
+            href="/submit"
             className="mt-8 inline-flex items-center whitespace-nowrap rounded-full bg-ink px-6 py-3 text-[1.05rem] text-canvas transition-transform hover:scale-[1.03] active:scale-[0.98]"
           >
-            Try opendirectory
+            Submit your app for review
           </Link>
         </div>
 

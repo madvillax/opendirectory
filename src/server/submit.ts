@@ -20,28 +20,22 @@ export type SubmitState =
   | { status: "error"; message: string; fieldErrors?: Record<string, string>; values?: SubmitValues }
   | { status: "success"; name: string; notes: string[] };
 
-const optionalUrl = z
-  .string()
-  .trim()
-  .transform((v) => (v === "" ? undefined : v))
-  .pipe(z.url({ protocol: /^https?$/, message: "Enter a full web address starting with https://" }).optional());
-
+/**
+ * The short public form: only what an editor can't work out alone. The rest
+ * of a submission (licence, longer description, website) is detected from
+ * GitHub or filled in by the editor on the review screen before approving.
+ */
 const SubmissionSchema = z.object({
-  name: z.string().trim().min(2, "Enter the app's name").max(60),
   repoUrl: z.url({ protocol: /^https?$/, message: "Enter the full address of the source code repository" }),
-  homepageUrl: optionalUrl,
+  name: z.string().trim().min(2, "Enter the app's name").max(60),
   tagline: z.string().trim().min(10, "Write a short sentence (10+ characters)").max(90, "Keep it under 90 characters"),
-  description: z.string().trim().min(40, "Tell us a little more (40+ characters)").max(1200),
   category: z.enum(CATEGORIES.map((c) => c.slug) as [string, ...string[]], { message: "Choose a category" }),
   platforms: z.array(z.enum(PLATFORMS)).min(1, "Choose at least one platform"),
-  license: z.string().trim().min(2, "Choose a licence").max(40),
-  submitterName: z.string().trim().min(2, "Enter your name").max(80),
   submitterEmail: z.email("Enter a valid email address"),
-  isMaintainer: z.boolean(),
-  notes: z.string().trim().max(1000).optional(),
+  developerName: z.string().trim().max(80, "Keep it under 80 characters").optional(),
 });
 
-async function runAutoCheck(repoUrl: string, declaredLicense: string): Promise<AutoCheck> {
+async function runAutoCheck(repoUrl: string): Promise<AutoCheck> {
   const notes: string[] = [];
   const githubRepo = parseGithubRepo(repoUrl);
   if (!githubRepo) {
@@ -54,7 +48,6 @@ async function runAutoCheck(repoUrl: string, declaredLicense: string): Promise<A
     if (repo.archived) notes.push("The repository is archived. We only list maintained projects.");
     if (!repo.license) notes.push("GitHub couldn't detect a licence file. Add a LICENSE file to the repository.");
     else if (!isOsiLicense(repo.license)) notes.push(`${repo.license} isn't an OSI-approved open-source licence.`);
-    else if (repo.license !== declaredLicense) notes.push(`GitHub reports ${repo.license}; you entered ${declaredLicense}.`);
     if (daysSincePush > 365) notes.push("There's been no code activity for over a year.");
     if (repo.fork) notes.push("This repository is a fork. Link the original project if you can.");
     return {
@@ -95,19 +88,14 @@ export const submitApp = createServerFn({ method: "POST" })
       return typeof v === "string" ? v : undefined;
     };
     const values: SubmitValues = {
-      name: text("name"),
       repoUrl: (text("repoUrl") ?? "").trim(),
-      homepageUrl: text("homepageUrl") ?? "",
+      name: text("name"),
       tagline: text("tagline"),
-      description: text("description"),
-      category: text("category"),
+      // An untouched <select> sends nothing; "" gets the friendly "Choose a category" message.
+      category: text("category") ?? "",
       platforms: formData.getAll("platforms").filter((v): v is string => typeof v === "string"),
-      // An untouched <select> sends nothing; "" gets the friendly "Choose a licence" message.
-      license: (text("license") === "other" ? text("licenseOther") : text("license")) ?? "",
-      submitterName: text("submitterName"),
       submitterEmail: text("submitterEmail"),
-      isMaintainer: text("isMaintainer") === "on",
-      notes: text("notes"),
+      developerName: text("developerName"),
     };
 
     const parsed = SubmissionSchema.safeParse(values);
@@ -140,14 +128,21 @@ export const submitApp = createServerFn({ method: "POST" })
       };
     }
 
-    const autoCheck = await runAutoCheck(data.repoUrl, data.license);
+    const autoCheck = await runAutoCheck(data.repoUrl);
     const viewer = await getViewer();
+    const { developerName, ...fields } = data;
     await db.insert(schema.submissions).values({
-      ...data,
+      ...fields,
+      // Filled in for the editor, who checks and edits them before approving.
+      description: data.tagline,
+      license: autoCheck.license ?? "",
+      submitterName: viewer?.name || data.submitterEmail.split("@")[0],
+      homepageUrl: null,
+      isMaintainer: false,
+      // No developer column yet: the review screen shows notes, so it goes there.
+      notes: developerName ? `Developer: ${developerName}` : null,
       // Signed-in submitters can follow the review on their "My apps" page.
       userId: viewer?.id ?? null,
-      homepageUrl: data.homepageUrl ?? null,
-      notes: data.notes || null,
       autoCheck,
       status: "pending",
       createdAt: new Date().toISOString(),

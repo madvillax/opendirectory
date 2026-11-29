@@ -61,12 +61,15 @@ function RootDocument({ children }: { children: ReactNode }) {
   );
 }
 
+/** Pages that render their own layout instead of the catalog's sidebar and top bar. */
+const OWN_FRAME = new Set(["/", "/submit"]);
+
 function RootLayout() {
   const { sidebar, viewerState } = Route.useLoaderData();
-  // The landing page brings its own header and footer, and /embed pages are
-  // bare players for iframes; everything else lives in the app shell.
+  // The landing page and Submit bring their own frame (LandingShell), and
+  // /embed pages are bare players for iframes; everything else lives in the app shell.
   const bare = useRouterState({
-    select: (s) => s.location.pathname === "/" || s.location.pathname.startsWith("/embed/"),
+    select: (s) => OWN_FRAME.has(s.location.pathname) || s.location.pathname.startsWith("/embed/"),
   });
   return (
     <ViewerProvider key={viewerState.viewer?.id ?? "signed-out"} state={viewerState}>
