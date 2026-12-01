@@ -20,6 +20,12 @@ export function rateLimit(key: string, limit: number, windowMs: number): { ok: b
   return { ok: bucket.count <= limit, retryAfter: Math.ceil((bucket.resetAt - now) / 1000) };
 }
 
+/**
+ * The caller's address, for rate-limit keys. Cloudflare sets CF-Connecting-IP
+ * to the real client address and replaces any value the client sent.
+ * X-Forwarded-For and X-Real-IP are never used: a client can put any value
+ * there and get a fresh rate-limit bucket on every request.
+ */
 export function clientKey(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
+  return req.headers.get("cf-connecting-ip")?.trim().slice(0, 64) || "local";
 }

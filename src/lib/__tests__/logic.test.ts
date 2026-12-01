@@ -11,6 +11,8 @@ import { pickScreenshot, resolveImageUrl } from "../readme-images";
 import { parseImageSize } from "../image-size";
 import { CATEGORY_SHORT, rankHotCategories } from "../hot";
 import type { App, RepoMetrics } from "../types";
+import { clientKey, rateLimit } from "../rate-limit";
+import { resolveAuthSecret } from "../auth-secret";
 
 const NOW = new Date("2026-11-28T12:00:00Z");
 const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString();
@@ -293,5 +295,45 @@ describe("hot categories", () => {
   });
   test("every category has a short pill label", () => {
     for (const c of CATEGORIES) expect(CATEGORY_SHORT[c.slug]).toBeTruthy();
+  });
+});
+
+describe("rate-limit client key", () => {
+  const req = (headers: Record<string, string>) => new Request("https://example.test/api/ask", { headers });
+
+  test("uses Cloudflare's CF-Connecting-IP", () => {
+    expect(clientKey(req({ "cf-connecting-ip": "198.51.100.7" }))).toBe("198.51.100.7");
+  });
+
+  test("ignores client-controlled X-Forwarded-For and X-Real-IP", () => {
+    const spoofed = { "x-forwarded-for": "203.0.113.9, 198.51.100.7", "x-real-ip": "203.0.113.10" };
+    expect(clientKey(req({ ...spoofed, "cf-connecting-ip": "198.51.100.7" }))).toBe("198.51.100.7");
+    expect(clientKey(req(spoofed))).toBe("local");
+  });
+
+  test("a spoofed X-Forwarded-For can't buy fresh buckets", () => {
+    const results = Array.from({ length: 11 }, (_, i) =>
+      rateLimit(`test-spoof:${clientKey(req({ "x-forwarded-for": `203.0.113.${i}`, "cf-connecting-ip": "198.51.100.8" }))}`, 10, 60_000),
+    );
+    expect(results.slice(0, 10).every((r) => r.ok)).toBe(true);
+    expect(results[10].ok).toBe(false);
+  });
+});
+
+describe("auth secret", () => {
+  const BETTER_AUTH_DEFAULT = "better-auth-secret-12345678901234567890";
+
+  test("uses the configured secret", () => {
+    expect(resolveAuthSecret("a".repeat(44))).toEqual({ secret: "a".repeat(44), signInAllowed: true });
+  });
+
+  test("without one, signs with a random key and keeps sign-in off", () => {
+    const a = resolveAuthSecret(undefined);
+    const b = resolveAuthSecret("");
+    expect(a.signInAllowed).toBe(false);
+    expect(b.signInAllowed).toBe(false);
+    expect(a.secret).toMatch(/^[0-9a-f]{64}$/);
+    expect(a.secret).not.toBe(b.secret);
+    expect(a.secret).not.toBe(BETTER_AUTH_DEFAULT);
   });
 });

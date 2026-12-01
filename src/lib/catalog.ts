@@ -19,7 +19,8 @@ import { alternativesFor } from "./recommend";
 const CACHE_MS = 60 * 60_000;
 
 type Entry<T> = { at: number; value: T };
-type LatestRun = typeof schema.discoveryRuns.$inferSelect | null;
+/** The public summary of the last discovery run. Its log is editor-only (see /admin). */
+type LatestRun = { startedAt: string; scanned: number; queued: number; usedAi: boolean } | null;
 const store = globalThis as unknown as { __odCatalog?: Entry<CatalogApp[]>; __odLatestRun?: Entry<LatestRun> };
 
 /**
@@ -90,7 +91,18 @@ export async function getRecentAdditions(limit = 8): Promise<CatalogApp[]> {
 export function getLatestRun(): Promise<LatestRun> {
   return remember(() => store.__odLatestRun, (e) => (store.__odLatestRun = e), async () => {
     const db = await getDb();
-    const [run] = await db.select().from(schema.discoveryRuns).orderBy(desc(schema.discoveryRuns.id)).limit(1);
+    // Only the columns /new shows. The log names rejected candidates and holds
+    // upstream error messages, so it never leaves the editor dashboard.
+    const [run] = await db
+      .select({
+        startedAt: schema.discoveryRuns.startedAt,
+        scanned: schema.discoveryRuns.scanned,
+        queued: schema.discoveryRuns.queued,
+        usedAi: schema.discoveryRuns.usedAi,
+      })
+      .from(schema.discoveryRuns)
+      .orderBy(desc(schema.discoveryRuns.id))
+      .limit(1);
     return run ?? null;
   });
 }

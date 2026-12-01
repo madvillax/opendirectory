@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestIP } from "@tanstack/react-start/server";
+import { getRequest } from "@tanstack/react-start/server";
 import { eq, or } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
@@ -8,7 +8,7 @@ import { CATEGORIES } from "@/data/taxonomy";
 import { getRepo, GitHubError } from "@/lib/github";
 import { isOsiLicense } from "@/lib/health";
 import { parseGithubRepo, slugify } from "@/lib/mappers";
-import { rateLimit } from "@/lib/rate-limit";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { getViewer } from "@/lib/session";
 import { PLATFORMS } from "@/lib/types";
 
@@ -78,8 +78,7 @@ export const submitApp = createServerFn({ method: "POST" })
     // Honeypot: real people never see or fill this field.
     if (formData.get("company")) return { status: "success", name: String(formData.get("name") ?? ""), notes: [] };
 
-    const ip = getRequestIP({ xForwardedFor: true }) ?? "local";
-    if (!rateLimit(`submit:${ip}`, 5, 60 * 60_000).ok) {
+    if (!rateLimit(`submit:${clientKey(getRequest())}`, 5, 60 * 60_000).ok) {
       return { status: "error", message: "You've sent several submissions in the last hour. Try again later." };
     }
 
