@@ -10,7 +10,10 @@
   // Public, non-secret settings. Secrets are set with `wrangler secret put`:
   // DATABASE_URL, DATABASE_AUTH_TOKEN, BETTER_AUTH_SECRET, ADMIN_TOKEN,
   // GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ANTHROPIC_API_KEY (optional), GITHUB_TOKEN (optional).
+  // NODE_ENV=production turns on Better Auth's production checks (it refuses
+  // its public default secret) and its built-in rate limiter.
   "vars": {
+    "NODE_ENV": "production",
     "SITE_URL": "https://opendirectory.superplexer.com",
     "ADMIN_EMAILS": "mohits08160@gmail.com"
   },
@@ -23,6 +26,7 @@
   // Better Auth's base URL, so Google sign-in won't work on preview hosts.
   "previews": {
     "vars": {
+      "NODE_ENV": "production",
       "SITE_URL": "https://opendirectory.superplexer.com",
       "ADMIN_EMAILS": "mohits08160@gmail.com"
     }

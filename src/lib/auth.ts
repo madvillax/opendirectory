@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { db } from "@/db";
 import { account, session, user, verification } from "@/db/schema";
+import { resolveAuthSecret } from "./auth-secret";
 
 /**
  * Better Auth: Google sign-in, sessions stored in Turso through Drizzle.
@@ -13,15 +14,26 @@ import { account, session, user, verification } from "@/db/schema";
  * Google's authorised redirect URI is <SITE_URL>/api/auth/callback/google.
  */
 
+const hasGoogleKeys = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+
+/** Sign-in needs the Google keys and BETTER_AUTH_SECRET (see ./auth-secret). */
 export function googleConfigured(): boolean {
-  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  return hasGoogleKeys() && Boolean(process.env.BETTER_AUTH_SECRET);
 }
 
 function createAuth() {
+  const { secret, signInAllowed } = resolveAuthSecret(process.env.BETTER_AUTH_SECRET);
+  if (!signInAllowed && hasGoogleKeys()) {
+    console.error("BETTER_AUTH_SECRET is not set, so Google sign-in is turned off. Set it with `wrangler secret put BETTER_AUTH_SECRET`.");
+  }
   return betterAuth({
     baseURL: process.env.BETTER_AUTH_URL ?? process.env.SITE_URL ?? "http://localhost:3000",
-    secret: process.env.BETTER_AUTH_SECRET,
+    secret,
     database: drizzleAdapter(db(), { provider: "sqlite", schema: { user, session, account, verification } }),
+    // Cloudflare sets CF-Connecting-IP to the real client address. X-Forwarded-For
+    // (Better Auth's default) can carry a value the client chose, which would let
+    // anyone dodge Better Auth's per-IP rate limits.
+    advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     socialProviders: googleConfigured()
       ? {
           google: {
