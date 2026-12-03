@@ -1,0 +1,15 @@
+# Served from Workers static assets, so crawlers reading it never invoke the Worker.
+#
+# /apps?… is the faceted search page: every tag, category, platform, sort and
+# license combines into a near-endless set of URLs. Crawling them all used up
+# the Workers free-plan daily request quota (GPTBot alone sent ~170k a day).
+# Category pages (/categories/<slug>) and app pages (/apps/<slug>) stay crawlable.
+
+User-agent: *
+Disallow: /apps?
+Disallow: /sign-in
+Disallow: /api/
+Disallow: /me
+Disallow: /admin
+Disallow: /ask
+Disallow: /embed/

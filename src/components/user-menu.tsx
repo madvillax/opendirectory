@@ -57,6 +57,8 @@ export function UserMenu() {
     return (
       <Link
         href={`/sign-in?redirect=${encodeURIComponent(href.startsWith("/sign-in") ? "/me" : href)}`}
+        // One distinct sign-in URL per page; keep crawlers from following them.
+        rel="nofollow"
         className="whitespace-nowrap rounded-full bg-ink px-3.5 py-1.5 text-[0.88rem] text-paper hover:opacity-85"
       >
         Sign in
